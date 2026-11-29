@@ -149,13 +149,13 @@ impl Params {
             pc_improving_margin: 10,
             pc_see_thr: 0,
 
-            corrhist_material: 32,
+            corrhist_material: 37,
             corrhist_pawn: 32,
-            corrhist_minors: 32,
-            corrhist_majors: 32,
+            corrhist_minors: 31,
+            corrhist_majors: 31,
             corrhist_npb: 32,
             corrhist_npw: 32,
-            corrhist_cont2: 64,
+            corrhist_cont2: 63,
         }
     }
 }
