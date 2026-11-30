@@ -350,6 +350,10 @@ impl UciHandler {
             "corrhist_npw"           => { if let Ok(x) = value.parse::<i32>() { params.corrhist_npw = x; } }
             "corrhist_cont2"         => { if let Ok(x) = value.parse::<i32>() { params.corrhist_cont2 = x; } }
 
+            "mat_scaling_base"       => { if let Ok(x) = value.parse::<i32>() { params.mat_scaling_base = x; } }
+            "mat_scaling_scale"      => { if let Ok(x) = value.parse::<i32>() { params.mat_scaling_scale = x; } }
+            "hmc_scaling"            => { if let Ok(x) = value.parse::<i32>() { params.hmc_scaling = x; } }
+
             // floats
             "lmr_red_constant"       => { if let Ok(x) = value.parse::<i32>() { params.lmr_red_constant = x as f32 / 10000.0; } }
             "lmr_red_scaling"        => { if let Ok(x) = value.parse::<i32>() { params.lmr_red_scaling = x as f32 / 10000.0; } }
@@ -401,7 +405,7 @@ fn _print_spsa_options(params: &Params) {
     println!("option name cont_hist_base type spin default {} min 100 max 300", params.cont_hist_base);
     println!("option name cont_hist_malus_scaling type spin default {} min 200 max 1000", params.cont_hist_malus_scaling);
     println!("option name cont_hist_malus_base type spin default {} min 100 max 300", params.cont_hist_malus_base);
-    println!("option name hpp_tactictal_scaling type spin default {} min 20 max 160", params.hpp_tactical_scaling);
+    println!("option name hpp_tactical_scaling type spin default {} min 20 max 160", params.hpp_tactical_scaling);
     println!("option name hpp_quiet_scaling type spin default {} min 0 max 100", params.hpp_quiet_scaling);
     println!("option name iir_min_depth type spin default {} min 0 max 10", params.iir_min_depth);
     println!("option name se_dext_margin type spin default {} min 0 max 100", params.se_dext_margin);
@@ -424,6 +428,9 @@ fn _print_spsa_options(params: &Params) {
     println!("option name corrhist_npb type spin default {} min 0 max 96", params.corrhist_npb);
     println!("option name corrhist_npw type spin default {} min 0 max 96", params.corrhist_npw);
     println!("option name corrhist_cont2 type spin default {} min 0 max 128", params.corrhist_cont2);
+    println!("option name mat_scaling_base type spin default {} min 512 max 1024", params.mat_scaling_base);
+    println!("option name mat_scaling_scale type spin default {} min 24 max 96", params.mat_scaling_scale);
+    println!("option name hmc_scaling type spin default {} min 150 max 300", params.hmc_scaling);
 
     // float
     println!("option name lmr_red_constant type spin default {} min 5000 max 25000", (params.lmr_red_constant * 10000.0) as i32);

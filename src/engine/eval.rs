@@ -1,6 +1,7 @@
 use std::cmp::max;
 use shakmaty::{Bitboard, Chess, Color, Position, Role, Square};
 use shakmaty::Role::{Bishop, Knight, Queen, Rook};
+use crate::engine::params::Params;
 use crate::engine::search::context::{clean_accumulator, NNUEState};
 use crate::engine::types::{KBN_TABLE_DARK, KBN_TABLE_LIGHT, MATE_SCORE, PIECE_VALUES};
 use crate::nnue::network::{Network};
@@ -8,7 +9,7 @@ use crate::nnue::network::{Network};
 // =====================================================================================================================//
 // EVALUATE NNUE + MOPUP                                                                                                //
 // =====================================================================================================================//
-pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState, material_scaling : bool, hmc_scaling : bool) -> i32 {
+pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState, material_scaling : bool, hmc_scaling : bool, params: &Params) -> i32 {
 
     clean_accumulator(pos, net, state);
 
@@ -33,7 +34,7 @@ pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState, material_scal
     let (w, b) = state.current();
     let (us, them) = if pos.turn() == Color::White { (w, b) } else { (b, w) };
 
-    let nnue_score= scale(net.evaluate(us,them,pos),pos, material_scaling, hmc_scaling);
+    let nnue_score= scale(net.evaluate(us,them,pos),pos, material_scaling, hmc_scaling, params);
 
 
     let mopup_score = mopup_evaluation(pos,nnue_score);
@@ -102,7 +103,7 @@ fn mopup_evaluation(pos: &Chess,score : i32) -> i32{
 
 //TODO also try adding pawn to material scale
 //TODO add parameters to SPSA
-fn scale(eval: i32, pos : &Chess, material_scaling : bool, hmc_scaling : bool) -> i32 {
+fn scale(eval: i32, pos : &Chess, material_scaling : bool, hmc_scaling : bool, params : &Params) -> i32 {
     let mut scaled_eval = eval;
     if material_scaling {
         let board = pos.board();
@@ -111,14 +112,14 @@ fn scale(eval: i32, pos : &Chess, material_scaling : bool, hmc_scaling : bool) -
             + board.rooks().count() as i32 * PIECE_VALUES[Rook as usize-1]
             + board.queens().count() as i32 * PIECE_VALUES[Queen as usize-1];
 
-        mat = 700 + mat / 32;
+        mat = params.mat_scaling_base + mat / params.mat_scaling_scale;
 
         scaled_eval = scaled_eval * mat / 1024;
     }
     if hmc_scaling{
         let hmc = pos.halfmoves() as i32;
 
-        scaled_eval = scaled_eval * (200 - hmc) / 200;
+        scaled_eval = scaled_eval * (params.hmc_scaling - hmc) / params.hmc_scaling;
     }
     scaled_eval
 }
