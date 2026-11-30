@@ -4,7 +4,7 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 use shakmaty::{Bitboard, Chess, EnPassantMode, Move, Position};
 use shakmaty::zobrist::{Zobrist64};
-use crate::engine::eval::evaluate;
+use crate::engine::eval::{evaluate};
 use crate::engine::search::context::{make_move_nnue, unmake_move_nnue, SearchContext};
 use crate::engine::search::pv::PvTable;
 use crate::engine::search::see::see;
@@ -186,7 +186,7 @@ pub fn negamax(
     } else if let Some(e) = tt_entry.as_ref().filter(|e| e.eval != NO_EVAL) {
         e.eval
     } else {
-        let eval = evaluate(pos, ctx.network, &mut ctx.nnue);
+        let eval = evaluate(pos, ctx.network, &mut ctx.nnue, ctx.material_scaling);
         tt_store(hash, ctx, depth, 0, eval, Bound::None, None ,ply);
         eval
     };
@@ -759,7 +759,7 @@ pub fn quiescence(
     else if let Some(entry) = tt_entry.as_ref().filter(|e| e.eval != NO_EVAL) {
         entry.eval
     } else {
-        let eval = evaluate(pos, ctx.network, &mut ctx.nnue);
+        let eval = evaluate(pos, ctx.network, &mut ctx.nnue, ctx.material_scaling);
         tt_store(hash, ctx, 0, 0, eval, Bound::None, None ,ply);
         eval
     };

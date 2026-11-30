@@ -1,13 +1,14 @@
 use std::cmp::max;
 use shakmaty::{Bitboard, Chess, Color, Position, Role, Square};
+use shakmaty::Role::{Bishop, Knight, Queen, Rook};
 use crate::engine::search::context::{clean_accumulator, NNUEState};
-use crate::engine::types::{KBN_TABLE_DARK, KBN_TABLE_LIGHT, MATE_SCORE};
+use crate::engine::types::{KBN_TABLE_DARK, KBN_TABLE_LIGHT, MATE_SCORE, PIECE_VALUES};
 use crate::nnue::network::{Network};
 
 // =====================================================================================================================//
 // EVALUATE NNUE + MOPUP                                                                                                //
 // =====================================================================================================================//
-pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState) -> i32 {
+pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState, material_scaling : bool) -> i32 {
 
     clean_accumulator(pos, net, state);
 
@@ -32,7 +33,7 @@ pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState) -> i32 {
     let (w, b) = state.current();
     let (us, them) = if pos.turn() == Color::White { (w, b) } else { (b, w) };
 
-    let nnue_score= net.evaluate(us,them,pos);
+    let nnue_score= scale(net.evaluate(us,them,pos),pos, material_scaling);
 
 
     let mopup_score = mopup_evaluation(pos,nnue_score);
@@ -99,6 +100,20 @@ fn mopup_evaluation(pos: &Chess,score : i32) -> i32{
     mop_bonus *color_value
 }
 
+fn scale(eval: i32, pos : &Chess, material_scaling : bool) -> i32 {
+    if !material_scaling {
+        return eval;
+    }
+    let board = pos.board();
+    let mut mat = board.knights().count() as i32 * PIECE_VALUES[Knight as usize-1]
+        + board.bishops().count() as i32 * PIECE_VALUES[Bishop as usize-1]
+        + board.rooks().count() as i32 * PIECE_VALUES[Rook as usize-1]
+        + board.queens().count() as i32 * PIECE_VALUES[Queen as usize-1];
+
+    mat = 700 + mat / 32;
+
+    eval * mat / 1024
+}
 // This is the hce i used initially LOL
 fn _hce(pos: &Chess) -> i32 {
     let piece_values = [100,300,320,500,900,10000];

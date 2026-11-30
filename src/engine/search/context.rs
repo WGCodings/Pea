@@ -50,6 +50,7 @@ pub struct SearchContext<'a> {
     pub stack : Stack,
 
     pub excluded_move: [Option<Move>; MAX_PLY], // excluded moves for Singular extensions
+    pub material_scaling: bool
 }
 
 impl<'a> SearchContext<'a> {
