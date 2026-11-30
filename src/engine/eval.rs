@@ -8,7 +8,7 @@ use crate::nnue::network::{Network};
 // =====================================================================================================================//
 // EVALUATE NNUE + MOPUP                                                                                                //
 // =====================================================================================================================//
-pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState) -> i32 {
+pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState, material_scaling : bool) -> i32 {
 
     clean_accumulator(pos, net, state);
 
@@ -33,7 +33,7 @@ pub fn evaluate(pos: &Chess, net: &Network, state: &mut NNUEState) -> i32 {
     let (w, b) = state.current();
     let (us, them) = if pos.turn() == Color::White { (w, b) } else { (b, w) };
 
-    let nnue_score= scale(net.evaluate(us,them,pos),pos);
+    let nnue_score= scale(net.evaluate(us,them,pos),pos, material_scaling);
 
 
     let mopup_score = mopup_evaluation(pos,nnue_score);
@@ -100,7 +100,10 @@ fn mopup_evaluation(pos: &Chess,score : i32) -> i32{
     mop_bonus *color_value
 }
 
-fn scale(eval: i32, pos : &Chess) -> i32 {
+fn scale(eval: i32, pos : &Chess, material_scaling : bool) -> i32 {
+    if !material_scaling {
+        return eval;
+    }
     let board = pos.board();
     let mut mat = board.knights().count() as i32 * PIECE_VALUES[Knight as usize-1]
         + board.bishops().count() as i32 * PIECE_VALUES[Bishop as usize-1]
