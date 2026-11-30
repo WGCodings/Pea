@@ -75,6 +75,7 @@ impl Threads {
                 let nodes     = node_count.clone();
                 let tt_ptr    = SharedTt(shared_tt.0);
                 let material_scaling = engine.material_scaling;
+                let hmc_scaling = engine.hmc_scaling;
 
                 let offset_depth = max_depth + 3 % thread_id;
 
@@ -87,7 +88,7 @@ impl Threads {
                         HistoryTables::new(),
                         &params, &ordering, network,
                         rep_stack, *nnue_state, stop, nodes,
-                        false, Some(effective_limit),material_scaling,
+                        false, Some(effective_limit),material_scaling,hmc_scaling
                     );
                     search(pos, &mut ctx, uci, offset_depth, Some(effective_limit), u64::MAX);
                 });
@@ -98,7 +99,7 @@ impl Threads {
                 &engine.tt, corrhist_tables, history_tables, params, ordering, network,
                 rep_stack.clone(), *nnue_state,
                 stop.clone(), node_count,
-                verbose, time_limit, engine.material_scaling,
+                verbose, time_limit, engine.material_scaling,engine.hmc_scaling
             );
             let result = search(pos, &mut main_ctx, uci, max_depth, time_limit, max_nodes);
 

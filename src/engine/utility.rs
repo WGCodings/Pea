@@ -152,6 +152,7 @@ pub fn build_search_context<'a>(
     is_main:      bool,
     time_limit:   Option<Duration>,
     material_scaling: bool,
+    hmc_scaling: bool,
 ) -> SearchContext<'a> {
     SearchContext {
         start_time:           Instant::now(),
@@ -176,6 +177,7 @@ pub fn build_search_context<'a>(
             double_exts: [0; MAX_PLY],
         },
         excluded_move:        [None; MAX_PLY],
-        material_scaling
+        material_scaling,
+        hmc_scaling
     }
 }
