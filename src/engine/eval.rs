@@ -100,6 +100,8 @@ fn mopup_evaluation(pos: &Chess,score : i32) -> i32{
     mop_bonus *color_value
 }
 
+//TODO also try adding pawn to material scale
+//TODO add parameters to SPSA
 fn scale(eval: i32, pos : &Chess, material_scaling : bool, hmc_scaling : bool) -> i32 {
     let mut scaled_eval = eval;
     if material_scaling {
