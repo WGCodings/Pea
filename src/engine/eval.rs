@@ -111,12 +111,12 @@ fn scale(eval: i32, pos : &Chess, material_scaling : bool, hmc_scaling : bool) -
 
         mat = 700 + mat / 32;
 
-        scaled_eval *= mat / 1024;
+        scaled_eval = scaled_eval * mat / 1024;
     }
     if hmc_scaling{
         let hmc = pos.halfmoves() as i32;
 
-        scaled_eval *= (200 - hmc) / 200;
+        scaled_eval = scaled_eval * (200 - hmc) / 200;
     }
     scaled_eval
 }
