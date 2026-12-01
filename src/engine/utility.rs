@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 use shakmaty::{Chess, fen::Fen, CastlingMode, Move, Position, Role};
 use crate::engine::corrhist::{CorrHistTables};
+use crate::engine::cuckoo::Cuckoo;
 use crate::engine::history::HistoryTables;
 use crate::engine::params::Params;
 use crate::engine::search::context::{NNUEState, SearchContext, Stack};
@@ -175,6 +176,7 @@ pub fn build_search_context<'a>(
             evals:       [0; MAX_PLY],
             double_exts: [0; MAX_PLY],
         },
+        cuckoo:               Cuckoo::new(),
         excluded_move:        [None; MAX_PLY],
         material_scaling
     }

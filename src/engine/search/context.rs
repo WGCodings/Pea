@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::time::{Duration, Instant};
 use shakmaty::{ Board, Chess, Color, Move, Position, Role, Square};
 use crate::engine::corrhist::{CorrHistTables};
+use crate::engine::cuckoo::Cuckoo;
 use crate::engine::finny::{FinnyTable};
 use crate::engine::history::HistoryTables;
 use crate::engine::params::Params;
@@ -50,7 +51,8 @@ pub struct SearchContext<'a> {
     pub stack : Stack,
 
     pub excluded_move: [Option<Move>; MAX_PLY], // excluded moves for Singular extensions
-    pub material_scaling: bool
+    pub material_scaling: bool,
+    pub cuckoo: Cuckoo,
 }
 
 impl<'a> SearchContext<'a> {
