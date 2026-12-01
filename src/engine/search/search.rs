@@ -138,7 +138,7 @@ pub fn negamax(
 
     if !is_root{
         if ctx.is_threefold(pos) || ctx.is_50_moves(pos)  || pos.is_insufficient_material() {
-            return DRAW_SCORE;
+            return 1 - (ctx.stats.nodes & 2) as i32;
         }
 
         // mate distance pruning
