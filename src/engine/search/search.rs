@@ -138,11 +138,11 @@ pub fn negamax(
 
     if !is_root{
         if ctx.is_threefold(pos) || ctx.is_50_moves(pos)  || pos.is_insufficient_material() {
-            return DRAW_SCORE;
+            return 1 - (ctx.stats.nodes & 2) as i32;
         }
 
         if !is_excluded && alpha < DRAW_SCORE && ctx.cuckoo.upcoming_repetition(pos, &ctx.repetition_stack, &ctx.stack.moves, ply) {
-            alpha = DRAW_SCORE;
+            alpha = 1 - (ctx.stats.nodes & 2) as i32;
             if alpha >= beta {
                 return alpha;
             }
