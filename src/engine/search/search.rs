@@ -141,7 +141,7 @@ pub fn negamax(
             return DRAW_SCORE;
         }
 
-        if alpha < DRAW_SCORE && ctx.cuckoo.upcoming_repetition(pos, &ctx.repetition_stack, &ctx.stack.moves, ply) {
+        if !is_excluded && alpha < DRAW_SCORE && ctx.cuckoo.upcoming_repetition(pos, &ctx.repetition_stack, &ctx.stack.moves, ply) {
             alpha = DRAW_SCORE;
             if alpha >= beta {
                 return alpha;
