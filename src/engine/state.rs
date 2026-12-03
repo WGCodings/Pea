@@ -63,7 +63,7 @@ impl Engine {
             net,
             options:             Options::default(),
             material_scaling:    true,
-            hmc_scaling:         true
+            hmc_scaling:         false
 
 
         }
