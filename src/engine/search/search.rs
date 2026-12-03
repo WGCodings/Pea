@@ -60,6 +60,7 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
     let mut tt_pv = vec![];
 
 
+
     for depth in 1..=max_depth {
         pv.clear();
 
@@ -78,10 +79,10 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
             Some(m) => ctx.root_move_nodes[m.from().unwrap() as usize][m.to() as usize] as f64 / ctx.stats.nodes.max(1) as f64,
             None => 0.5,
         };
-        tm.update(score, pv.best_move(), node_frac);
+        tm.update(score, pv.best_move(), node_frac, ctx.params);
 
         // set hard limit
-        ctx.time_limit = budget.optimum.mul_f32(5.0).min(budget.maximum);
+        ctx.time_limit = budget.optimum.mul_f32(ctx.params.tm_hard_mult as f32 / 100.0).min(budget.maximum);
 
         best_score = score;
         prev_score = score;

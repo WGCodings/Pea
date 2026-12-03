@@ -1,8 +1,7 @@
 use std::time::{Duration, Instant};
 use shakmaty::{Chess, Color, Move, Position};
+use crate::engine::params::Params;
 
-const MOVES_TO_GO: u32 = 30;
-const INC_FRACTION: f32 = 0.8;
 const MIN_TIME: Duration = Duration::from_millis(20);
 const MAX_OPTIMUM_DIVISOR: u32 = 4;
 const MAX_TIME_DIVISOR: u32 = 2;
@@ -36,6 +35,7 @@ impl TimeBudget {
         depth: Option<u32>,
         nodes: Option<u64>,
         move_overhead: u64,
+        params: &Params,
     ) -> Self {
         let overhead = Duration::from_millis(move_overhead);
 
@@ -55,7 +55,8 @@ impl TimeBudget {
 
         let remaining = Duration::from_millis(time);
         let increment = Duration::from_millis(inc.unwrap_or(0));
-        let mut optimum = remaining / MOVES_TO_GO + increment.mul_f32(INC_FRACTION);
+
+        let mut optimum = remaining / params.tm_moves_to_go as u32 + increment.mul_f32(params.tm_inc_frac as f32 / 100.0);
 
         let complexity = (pos.legal_moves().len() as f32 / 25.0).clamp(0.8, 1.2);
         optimum = optimum.mul_f32(complexity);
@@ -95,7 +96,7 @@ impl TimeManager {
         }
     }
 
-    pub fn update(&mut self, score: i32, best_move: Option<Move>, node_frac: f64) {
+    pub fn update(&mut self, score: i32, best_move: Option<Move>, node_frac: f64, params: &Params) {
         if !self.budget.scalable {
             return;
         }
@@ -109,13 +110,13 @@ impl TimeManager {
 
         let mut scale = best_move_factor(self.best_move_stability)
             * score_stability_factor(self.score_stability)
-            * score_change_factor(score_change);
+            * score_change_factor(score_change, params.tm_score_drop_scale, params.tm_score_drop_thr);
 
         if scale >= 1.0 {
             scale *= 2.0;
         }
 
-        scale *= node_factor(node_frac);
+        scale *= node_factor(node_frac, params.tm_node_base, params.tm_node_mult);
         scale = scale.clamp(MIN_SCALE, MAX_SCALE);
 
         self.limit = self.budget.optimum.mul_f32(scale).min(self.budget.maximum);
@@ -150,15 +151,15 @@ fn score_stability_factor(stability: u32) -> f32 {
         _ => 0.9,
     }
 }
-fn score_change_factor(change: i32) -> f32 {
-    if change < -30 {
-        2.0
-    } else if change > 30 {
+fn score_change_factor(change: i32, tm_score_drop_scale : i32, tm_score_drop_thr : i32) -> f32 {
+    if change < -tm_score_drop_thr {
+        tm_score_drop_scale as f32 / 100.0
+    } else if change > tm_score_drop_thr {
         0.9
     } else {
         1.0
     }
 }
-fn node_factor(node_frac: f64) -> f32 {
-    ((1.5 - node_frac) * 1.35) as f32
+fn node_factor(node_frac: f64, base : i32, scale : i32) -> f32 {
+    ((base as f64 / 100.0 - node_frac) * (scale as f64 / 100.0)) as f32
 }
