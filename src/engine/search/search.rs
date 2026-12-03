@@ -713,7 +713,9 @@ pub fn negamax(
 
     if !is_excluded && !in_check && !best_move.is_some_and(|mv| mv.is_capture() || mv.is_promotion())
         && !(node_type == Bound::Lower && best_score <= static_eval)
-        && !(node_type == Bound::Upper && best_score >= static_eval) {
+        && !(node_type == Bound::Upper && best_score >= static_eval)
+        // Draw score
+        && best_score.abs() != 1 {
         ctx.corrhist.update_correction_history(pos, depth as i32, best_score - static_eval, &ctx.stack.moves, ply);
     }
 
