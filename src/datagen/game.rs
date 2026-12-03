@@ -19,6 +19,7 @@ use crate::engine::utility::build_search_context;
 use crate::nnue::network::Network;
 use crate::uci::state::UciState;
 use crate::engine::history::HistoryTables;
+use crate::engine::time_manager::TimeBudget;
 
 const MATE_THRESHOLD: i16 = 29_500;
 
@@ -104,7 +105,7 @@ pub fn run_game(
             &mut ctx,
             &UciState::new(false),
             128,
-            Some(Duration::from_secs(3600)),
+            TimeBudget::fixed(Duration::from_secs(3600)),
             config.nodes_per_move,
         );
 

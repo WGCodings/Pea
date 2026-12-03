@@ -1,11 +1,10 @@
 use std::cmp;
-use std::time::Duration;
 use shakmaty::{perft, Chess, Position};
 use crate::datagen::book::{generate_genfens_openings, EpdBook};
 use crate::engine::params::Params;
 use crate::engine::search::ordering::MoveOrdering;
 use crate::engine::state::Engine;
-use crate::engine::time_manager::compute_time_limit;
+use crate::engine::time_manager::{TimeBudget};
 use crate::engine::types::PIECE_VALUES;
 use crate::engine::utility::{read_position_from_fen};
 use crate::engine::search::threads::Threads;
@@ -114,7 +113,7 @@ impl UciHandler {
                 &ordering,
                 11,
                 u64::MAX,
-                Some(Duration::MAX/10),
+                TimeBudget::infinite(),
                 &self.uci,
                 false
             );
@@ -187,16 +186,12 @@ impl UciHandler {
         let ordering  = MoveOrdering::new(&PIECE_VALUES);
         let position  = self.engine.position.clone();
 
-        let time_limit = compute_time_limit(
-            &self.engine.position,
-            wtime, btime, winc, binc,
-            movetime, depth, nodes,
-            self.engine.options.move_overhead,
-        );
+        let budget = TimeBudget::from_go(&self.engine.position, wtime, btime, winc, binc,
+                                         movetime, depth, nodes, self.engine.options.move_overhead);
 
         let (_, best_move, _,_) = Threads::search(
             &position, &mut self.engine, &ordering,
-            max_depth, max_nodes, time_limit, &self.uci,self.uci.verbose
+            max_depth, max_nodes, budget, &self.uci,self.uci.verbose
         );
 
         println!("bestmove {}", move_to_uci(&best_move));
