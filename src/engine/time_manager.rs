@@ -112,10 +112,6 @@ impl TimeManager {
             * score_stability_factor(self.score_stability)
             * score_change_factor(score_change, params.tm_score_drop_scale, params.tm_score_drop_thr);
 
-        if scale >= 1.0 {
-            scale *= 2.0;
-        }
-
         scale *= node_factor(node_frac, params.tm_node_base, params.tm_node_mult);
         scale = scale.clamp(MIN_SCALE, MAX_SCALE);
 
