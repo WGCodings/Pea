@@ -80,7 +80,8 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
         };
         tm.update(score, pv.best_move(), node_frac);
 
-        ctx.time_limit = tm.limit;
+        // set hard limit
+        ctx.time_limit = budget.optimum.mul_f32(5.0).min(budget.maximum);
 
         best_score = score;
         prev_score = score;
