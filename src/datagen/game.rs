@@ -96,7 +96,7 @@ pub fn run_game(
             Arc::new(AtomicBool::new(false)),
             Arc::new(AtomicU64::new(0)),
             false,
-            None, false);
+            None, false, false);
 
 
         let (score, best_move, _pv,_) = search(

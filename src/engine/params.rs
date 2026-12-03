@@ -76,7 +76,10 @@ pub struct Params {
     pub corrhist_majors: i32,
     pub corrhist_npb: i32,
     pub corrhist_npw: i32,
-    pub corrhist_cont2: i32
+    pub corrhist_cont2: i32,
+    pub hmc_scaling: i32,
+    pub mat_scaling_scale: i32,
+    pub mat_scaling_base: i32
 }
 
 impl Params {
@@ -156,6 +159,10 @@ impl Params {
             corrhist_npb: 32,
             corrhist_npw: 32,
             corrhist_cont2: 64,
+            
+            hmc_scaling: 300,
+            mat_scaling_scale: 32,
+            mat_scaling_base: 700,
         }
     }
 }
