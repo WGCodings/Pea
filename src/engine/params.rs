@@ -87,39 +87,39 @@ impl Params {
         Self {
             // RAZORING
             raz_max_depth: 5,
-            raz_thr: 270,
-            raz_improving_margin: -6,
+            raz_thr: 268,
+            raz_improving_margin: -2,
             // NULL MOVE PRUNING
-            nmp_margin : 117,
-            nmp_scaling : 21,
-            nmp_improving_scaling: -6,
+            nmp_margin : 121,
+            nmp_scaling : 20,
+            nmp_improving_scaling: -5,
             nmp_min_depth: 3,
             nmp_base_reduction: 4,
             nmp_reduction_scaling: 4,
             nmp_verif_depth: 12,
             // STATIC NULL MOVE PRUNING
-            snmp_scaling: 83,
+            snmp_scaling: 86,
             // LATE MOVE REDUCTION
             lmr_min_searches: 4,
             lmr_min_depth: 2,
-            lmr_red_constant: 0.7425,
-            lmr_red_scaling: 2.4416,
-            lmr_history_divisor: 8966,
+            lmr_red_constant: 0.7504,
+            lmr_red_scaling: 2.4690,
+            lmr_history_divisor: 8749,
             lmr_see_thr: 3,
-            lmr_corr_scaling: 32,
+            lmr_corr_scaling: 31,
             // ASPIRATION WINDOW
             aspw_min_depth: 5,
-            aspw_window_size: 31,
+            aspw_window_size: 32,
             aspw_widening_factor: 2.105,
             //FUTILITY PRUNING
-            fp_base: 43,
+            fp_base: 41,
             fp_scaling : 59,
             fp_max_depth: 8,
-            fp_improving_margin: 2,
+            fp_improving_margin: 3,
             fp_min_moves_searched: 2,
             // REVERSE FUTILITY PRUNING
-            rfp_scaling: 49,
-            rfp_improving_scaling: 110,
+            rfp_scaling: 48,
+            rfp_improving_scaling: 106,
             rfp_max_depth: 10,
             // LATE MOVE PRUNING
             lmp_base: 4,
@@ -132,18 +132,18 @@ impl Params {
             cont_hist_malus_scaling: 384,
             cont_hist_malus_base: 144,
             // hanging piece pruning
-            hpp_quiet_scaling: 23,
-            hpp_tactical_scaling: 83,
+            hpp_quiet_scaling: 22,
+            hpp_tactical_scaling: 86,
             // internal iterative deepening
             iir_min_depth: 2,
-            se_dext_margin: 17,
+            se_dext_margin: 16,
             se_scaling: 3,
             se_depth_ok: 4,
             se_min_depth: 9,
             se_text_margin: 102,
             se_max_nr_dext: 8,
             // History pruning
-            hist_prune_margin: 992,
+            hist_prune_margin: 990,
             hist_prune_depth: 4,
             // probcut
             pc_beta_margin: 267,
@@ -160,9 +160,9 @@ impl Params {
             corrhist_npw: 32,
             corrhist_cont2: 64,
             
-            hmc_scaling: 198,
-            mat_scaling_scale: 30,
-            mat_scaling_base: 719,
+            hmc_scaling: 300,
+            mat_scaling_scale: 32,
+            mat_scaling_base: 700,
         }
     }
 }
