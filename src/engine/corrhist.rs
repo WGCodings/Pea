@@ -53,6 +53,7 @@ impl CorrHistTables {
         self.nonpawn_black.age_entries();
         self.nonpawn_white.age_entries();
         //self.cont2.age_entries();
+        
         self.threat.age_entries();
     }
 
