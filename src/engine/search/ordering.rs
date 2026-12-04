@@ -77,6 +77,9 @@ impl MoveOrdering {
         if Some(mv) == tt_move {
             return 1_000_000;
         }
+        if let Some(promo) = mv.promotion() {
+            return if promo == Role::Queen { 790_000 } else { -100_000 };   // underpromotions last
+        }
         // ============================================================
         // 2. Captures W SEE
         // ============================================================
