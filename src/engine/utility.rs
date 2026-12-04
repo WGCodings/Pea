@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
-use shakmaty::{Chess, fen::Fen, CastlingMode, Move, Position, Role};
+use shakmaty::{Chess, fen::Fen, CastlingMode, Move, Position, Role, Bitboard};
 use crate::engine::corrhist::{CorrHistTables};
 use crate::engine::history::HistoryTables;
 use crate::engine::params::Params;
@@ -175,6 +175,7 @@ pub fn build_search_context<'a>(
             moves:            [None; MAX_PLY],
             evals:            [0; MAX_PLY],
             double_exts:      [0; MAX_PLY],
+            threats:          [Bitboard::EMPTY; MAX_PLY],
         },
         root_move_nodes:      [[0; 64]; 64],
         excluded_move:        [None; MAX_PLY],

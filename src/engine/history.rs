@@ -1,4 +1,4 @@
-use shakmaty::{Chess, Move, Position, Role};
+use shakmaty::{Bitboard, Chess, Move, Position, Role};
 use crate::engine::types::{MAX_HISTORY, MAX_PLY_CONTINUATION_HISTORY};
 
 #[derive(Clone)]
@@ -49,39 +49,43 @@ fn update_history_value(history_value: &mut i16, bonus: i32) {
 
 #[derive(Clone)]
 pub struct QuietHistoryTable {
-    pub(crate) table: [[[i16; 64]; 64]; 2],
+    pub(crate) table: [[[[[i16; 64]; 64]; 2]; 2]; 2],
 }
 
 impl QuietHistoryTable {
     pub fn new() -> Self {
         Self {
-            table: [[[0; 64]; 64]; 2],
+            table: [[[[[0; 64]; 64]; 2]; 2]; 2]
         }
     }
 
     pub fn clear(&mut self) {
-        self.table.iter_mut().for_each(|x| x.fill([0;64]));
+        self.table = [[[[[0; 64]; 64]; 2]; 2]; 2];
     }
 
     pub fn _age_entries(&mut self) {
-        self.table
-            .iter_mut()
-            .flatten()
-            .flatten()
-            .for_each(|x| *x /= 2);
+        self.table.iter_mut().flatten().flatten().flatten().flatten().for_each(|x| *x /= 2);
+    }
+
+    #[inline(always)]
+    fn get_mut(&mut self, side: usize, mv: &Move, threats: Bitboard) -> &mut i16 {
+        let from = mv.from().unwrap();
+        let to   = mv.to();
+        &mut self.table[side][threats.contains(from) as usize][threats.contains(to) as usize][from.to_usize()][to.to_usize()]
     }
 
     #[inline(always)]
     pub fn get(
         &self,
         pos: &Chess,
-        mv: &Move
+        mv: &Move,
+        threats: Bitboard
     ) -> i32 {
         let side = pos.turn() as usize;
-        let from = mv.from().unwrap().to_usize();
-        let to = mv.to().to_usize();
+        let from = mv.from().unwrap();
+        let to = mv.to();
 
-        self.table[side][from][to] as i32
+        self.table[side][threats.contains(from) as usize][threats.contains(to) as usize][from.to_usize()][to.to_usize()] as i32
     }
 
     #[inline(always)]
@@ -91,21 +95,17 @@ impl QuietHistoryTable {
         mv: &Move,
         bonus: i32,
         malus: i32,
-        quiets_searched: &[Move]
+        quiets_searched: &[Move],
+        threats: Bitboard
     ) {
-        let from = mv.from().unwrap().to_usize();
-        let to   = mv.to().to_usize();
         let side = pos.turn() as usize;
 
-        update_history_value(&mut self.table[side][from][to], bonus);
+        update_history_value(self.get_mut(side, mv, threats), bonus);
 
         // Malus for other quiets
         for &m in quiets_searched {
             if m != *mv {
-                let f = m.from().unwrap().to_usize();
-                let t = m.to().to_usize();
-
-                update_history_value(&mut self.table[side][f][t], -malus);
+                update_history_value(self.get_mut(side, &m, threats), -malus);
             }
         }
 

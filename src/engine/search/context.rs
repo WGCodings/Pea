@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::time::{Duration, Instant};
-use shakmaty::{ Board, Chess, Color, Move, Position, Role, Square};
+use shakmaty::{Bitboard, Board, Chess, Color, Move, Position, Role, Square};
 use crate::engine::corrhist::{CorrHistTables};
 use crate::engine::finny::{FinnyTable};
 use crate::engine::history::HistoryTables;
@@ -17,6 +17,7 @@ pub struct Stack {
     pub moves: [Option<Move>; MAX_PLY],
     pub evals: [i32; MAX_PLY],
     pub double_exts: [i32; MAX_PLY],
+    pub threats : [Bitboard; MAX_PLY]
 }
 // The searchcontext is passed on during the search and contains parameters, time management, history, tt tables etc
 pub struct SearchContext<'a> {
