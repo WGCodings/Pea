@@ -171,7 +171,7 @@ impl Params {
             mat_scaling_scale: 32,
             mat_scaling_base: 700,
             
-            tm_moves_to_go: 30,
+            tm_moves_to_go: 18,
             tm_inc_frac: 80,
             tm_hard_mult: 500,
             tm_node_base: 150,
