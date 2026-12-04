@@ -8,7 +8,7 @@ use crate::engine::eval::{evaluate};
 use crate::engine::search::context::{make_move_nnue, unmake_move_nnue, SearchContext};
 use crate::engine::search::pv::PvTable;
 use crate::engine::search::see::see;
-use crate::engine::time_manager::TimeManager;
+use crate::engine::time_manager::{TimeBudget, TimeManager};
 use crate::engine::tt::{ encode_move, score_from_tt, tt_store, validate_move, Bound};
 use crate::engine::types::{DRAW_SCORE, MATE_SCORE, MAX_INF, MAX_PLY, MIN_INF, NO_EVAL};
 use crate::engine::utility::{print_search_info};
@@ -39,11 +39,10 @@ impl SearchStats {
     }
 }
 
-pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: usize, time_remaining: Option<Duration>, max_nodes : u64) -> (i32, Move, Vec<Option<Move>>,SearchStats) {
+pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: usize, budget: TimeBudget, max_nodes : u64) -> (i32, Move, Vec<Option<Move>>,SearchStats) {
     let start_time = Instant::now();
-    let base_time = time_remaining.unwrap();
 
-    ctx.time_limit = base_time;
+    ctx.time_limit = budget.optimum;
     ctx.node_limit = max_nodes;
 
     ctx.start_time = start_time;
@@ -51,7 +50,7 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
 
     ctx.tt.increment_age(); // TODO put this after search has finished,no?
 
-    let mut tm = TimeManager::new(base_time, start_time);
+    let mut tm = TimeManager::new(budget, start_time);
     let mut best_score = MIN_INF;
     let mut best_move = None;
     let mut pv = PvTable::new();
@@ -59,6 +58,7 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
     let mut prev_score: i32 = 0;
     let mut avg_score = 0;
     let mut tt_pv = vec![];
+
 
 
     for depth in 1..=max_depth {
@@ -74,9 +74,15 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
 
         if (*ctx.stop).load(Ordering::Relaxed) && depth >1 { break; }
 
-        tm.update(score, pv.best_move());
-        
-        ctx.time_limit = tm.current_limit;
+
+        let node_frac = match pv.best_move() {
+            Some(m) => ctx.root_move_nodes[m.from().unwrap() as usize][m.to() as usize] as f64 / ctx.stats.nodes.max(1) as f64,
+            None => 0.5,
+        };
+        tm.update(score, pv.best_move(), node_frac, ctx.params);
+
+        // set hard limit
+        ctx.time_limit = budget.optimum.mul_f32(ctx.params.tm_hard_mult as f32 / 100.0).min(budget.maximum);
 
         best_score = score;
         prev_score = score;
@@ -595,6 +601,8 @@ pub fn negamax(
         // Push move into stack for continuation history
         ctx.stack.moves[ply] = Some(mv);
 
+        let nodes_pm = ctx.stats.nodes; // nodes pre move
+
         // =====================================================================================================================//
         // START PVS SEARCH WITH FULL WINDOW FOR THE FIRST MOVE AND LMR FOR LATE MOVES                                          //
         // =====================================================================================================================//
@@ -662,6 +670,8 @@ pub fn negamax(
 
         ctx.decrease_history();
         unmake_move_nnue(pos, ctx.network, &mut ctx.nnue);
+
+        ctx.update_root_move_nodes(is_root, &mv, nodes_pm);
 
         moves_searched +=1;
 

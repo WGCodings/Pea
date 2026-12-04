@@ -172,10 +172,11 @@ pub fn build_search_context<'a>(
         history:              history_tables,
         corrhist :            corrhist_tables,
         stack:                Stack {
-            moves:       [None; MAX_PLY],
-            evals:       [0; MAX_PLY],
-            double_exts: [0; MAX_PLY],
+            moves:            [None; MAX_PLY],
+            evals:            [0; MAX_PLY],
+            double_exts:      [0; MAX_PLY],
         },
+        root_move_nodes:      [[0; 64]; 64],
         excluded_move:        [None; MAX_PLY],
         material_scaling,
         hmc_scaling

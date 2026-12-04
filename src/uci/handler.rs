@@ -1,11 +1,10 @@
 use std::cmp;
-use std::time::Duration;
 use shakmaty::{perft, Chess, Position};
 use crate::datagen::book::{generate_genfens_openings, EpdBook};
 use crate::engine::params::Params;
 use crate::engine::search::ordering::MoveOrdering;
 use crate::engine::state::Engine;
-use crate::engine::time_manager::compute_time_limit;
+use crate::engine::time_manager::{TimeBudget};
 use crate::engine::types::PIECE_VALUES;
 use crate::engine::utility::{read_position_from_fen};
 use crate::engine::search::threads::Threads;
@@ -114,7 +113,7 @@ impl UciHandler {
                 &ordering,
                 11,
                 u64::MAX,
-                Some(Duration::MAX/10),
+                TimeBudget::infinite(),
                 &self.uci,
                 false
             );
@@ -187,16 +186,12 @@ impl UciHandler {
         let ordering  = MoveOrdering::new(&PIECE_VALUES);
         let position  = self.engine.position.clone();
 
-        let time_limit = compute_time_limit(
-            &self.engine.position,
-            wtime, btime, winc, binc,
-            movetime, depth, nodes,
-            self.engine.options.move_overhead,
-        );
+        let budget = TimeBudget::from_go(&self.engine.position, wtime, btime, winc, binc,
+                                         movetime, depth, nodes, self.engine.options.move_overhead, &self.engine.params);
 
         let (_, best_move, _,_) = Threads::search(
             &position, &mut self.engine, &ordering,
-            max_depth, max_nodes, time_limit, &self.uci,self.uci.verbose
+            max_depth, max_nodes, budget, &self.uci,self.uci.verbose
         );
 
         println!("bestmove {}", move_to_uci(&best_move));
@@ -354,6 +349,14 @@ impl UciHandler {
             "mat_scaling_scale"      => { if let Ok(x) = value.parse::<i32>() { params.mat_scaling_scale = x; } }
             "hmc_scaling"            => { if let Ok(x) = value.parse::<i32>() { params.hmc_scaling = x; } }
 
+            "tm_moves_to_go"         => { if let Ok(x) = value.parse::<i32>() { params.tm_moves_to_go = x; } }
+            "tm_inc_frac"            => { if let Ok(x) = value.parse::<i32>() { params.tm_inc_frac = x; } }
+            "tm_hard_mult"           => { if let Ok(x) = value.parse::<i32>() { params.tm_hard_mult = x; } }
+            "tm_node_base"           => { if let Ok(x) = value.parse::<i32>() { params.tm_node_base = x; } }
+            "tm_node_mult"           => { if let Ok(x) = value.parse::<i32>() { params.tm_node_mult = x; } }
+            "tm_score_drop_scale"    => { if let Ok(x) = value.parse::<i32>() { params.tm_score_drop_scale = x; } }
+            "tm_score_drop_thr"      => { if let Ok(x) = value.parse::<i32>() { params.tm_score_drop_thr = x; } }
+
             // floats
             "lmr_red_constant"       => { if let Ok(x) = value.parse::<i32>() { params.lmr_red_constant = x as f32 / 10000.0; } }
             "lmr_red_scaling"        => { if let Ok(x) = value.parse::<i32>() { params.lmr_red_scaling = x as f32 / 10000.0; } }
@@ -431,6 +434,13 @@ fn _print_spsa_options(params: &Params) {
     println!("option name mat_scaling_base type spin default {} min 512 max 1024", params.mat_scaling_base);
     println!("option name mat_scaling_scale type spin default {} min 24 max 96", params.mat_scaling_scale);
     println!("option name hmc_scaling type spin default {} min 150 max 300", params.hmc_scaling);
+    println!("option name tm_moves_to_go type spin default {} min 15 max 60", params.tm_moves_to_go);
+    println!("option name tm_inc_frac type spin default {} min 40 max 100", params.tm_inc_frac);
+    println!("option name tm_hard_mult type spin default {} min 250 max 800", params.tm_hard_mult);
+    println!("option name tm_node_base type spin default {} min 110 max 200", params.tm_node_base);
+    println!("option name tm_node_mult type spin default {} min 80 max 200", params.tm_node_mult);
+    println!("option name tm_score_drop_scale type spin default {} min 100 max 300", params.tm_score_drop_scale);
+    println!("option name tm_score_drop_thr type spin default {} min 10 max 80", params.tm_score_drop_thr);
 
     // float
     println!("option name lmr_red_constant type spin default {} min 5000 max 25000", (params.lmr_red_constant * 10000.0) as i32);

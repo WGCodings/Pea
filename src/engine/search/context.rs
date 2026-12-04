@@ -49,6 +49,8 @@ pub struct SearchContext<'a> {
     
     pub stack : Stack,
 
+    pub root_move_nodes : [[u64; 64]; 64], // all from to moves get node count
+
     pub excluded_move: [Option<Move>; MAX_PLY], // excluded moves for Singular extensions
     pub material_scaling: bool,
     pub hmc_scaling: bool
@@ -140,6 +142,16 @@ impl<'a> SearchContext<'a> {
 
         self.stack.evals[ply] > self.stack.evals[ply - 2]
     }
+
+    // Update root move nr of nodes spent
+    #[inline(always)]
+    pub fn update_root_move_nodes(&mut self,is_root : bool, mv : &Move, nodes_pm : u64){
+        if is_root {
+            self.root_move_nodes[mv.from().unwrap() as usize][mv.to() as usize] += self.stats.nodes - nodes_pm;
+        }
+    }
+
+
 }
 
 // =====================================================================================================================//
