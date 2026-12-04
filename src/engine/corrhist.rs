@@ -3,6 +3,7 @@ use shakmaty::{Chess, Move, Position};
 use shakmaty::Color::{Black, White};
 use crate::engine::hash::Hash;
 use crate::engine::params::Params;
+use crate::engine::search::search::threats;
 // Special thanks to Jamie Whiting, author of Akimbo for inspiration and code examples. Only slight modifications were made.
 
 const SIZE: usize = 16384;
@@ -16,7 +17,8 @@ pub struct CorrHistTables {
     pub majors_kings : CorrectionHistoryTable<MajorsAndKingsKey>,
     pub nonpawn_black: CorrectionHistoryTable<NonPawnBlackKey>,
     pub nonpawn_white: CorrectionHistoryTable<NonPawnWhiteKey>,
-    pub cont2: CorrectionHistoryTable<Cont2Key>
+    pub cont2: CorrectionHistoryTable<Cont2Key>,
+    pub threat: CorrectionHistoryTable<ThreatKey>,
 
 
 }
@@ -30,6 +32,7 @@ impl CorrHistTables {
         self.nonpawn_black.clear();
         self.nonpawn_white.clear();
         self.cont2.clear();
+        self.threat.clear();
     }
 
     pub(crate) fn update_correction_history(&mut self, pos: &Chess, depth: i32, diff: i32, move_stack :&[Option<Move>], ply : usize) {
@@ -40,6 +43,7 @@ impl CorrHistTables {
         self.nonpawn_black.update_correction_history(pos, depth, diff,move_stack,ply);
         self.nonpawn_white.update_correction_history(pos, depth, diff,move_stack,ply);
         self.cont2.update_correction_history(pos, depth, diff, move_stack, ply);
+        self.threat.update_correction_history(pos, depth, diff, move_stack, ply);
     }
     pub(crate) fn age_entries(&mut self) {
         self.material.age_entries();
@@ -49,6 +53,7 @@ impl CorrHistTables {
         self.nonpawn_black.age_entries();
         self.nonpawn_white.age_entries();
         //self.cont2.age_entries();
+        self.threat.age_entries();
     }
 
     pub(crate) fn correct_evaluation(&self, pos: &Chess, move_stack :&[Option<Move>], ply : usize) -> i32 {
@@ -59,6 +64,7 @@ impl CorrHistTables {
             + self.nonpawn_white.correct_evaluation(pos,move_stack,ply)
             + self.nonpawn_black.correct_evaluation(pos,move_stack,ply)
             + self.cont2.correct_evaluation(pos, move_stack, ply)
+            + self.threat.correct_evaluation(pos, move_stack, ply)
     }
     pub fn new(params : &Params)->Self {
         Self {
@@ -69,6 +75,7 @@ impl CorrHistTables {
             nonpawn_white : CorrectionHistoryTable::new(256,params.corrhist_npw),
             nonpawn_black : CorrectionHistoryTable::new(256,params.corrhist_npb),
             cont2: CorrectionHistoryTable::new(128, params.corrhist_cont2),
+            threat: CorrectionHistoryTable::new(256,32),
         }
     }
 }
@@ -191,5 +198,15 @@ impl CorrHistKey for Cont2Key {
         let a = (prev.role() as usize - 1) * 64 + prev.to() as usize;
         let b = (last.role() as usize - 1) * 64 + last.to() as usize;
         Some((a * 384 + b) % SIZE)
+    }
+}
+
+#[derive(Clone)]
+pub struct ThreatKey;
+impl CorrHistKey for ThreatKey {
+    fn key(pos: &Chess, _: &[Option<Move>], _: usize) -> Option<usize> {
+        let threatened = threats(pos) & pos.us();
+        if threatened.is_empty() { return None; }
+        Some((threatened.0.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 48) as usize % SIZE)
     }
 }
