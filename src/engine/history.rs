@@ -1,4 +1,5 @@
-use shakmaty::{Bitboard, Chess, Move, Position, Role};
+use shakmaty::{Chess, Move, Position, Role};
+use crate::engine::threats::Threats;
 use crate::engine::types::{MAX_HISTORY, MAX_PLY_CONTINUATION_HISTORY};
 
 #[derive(Clone)]
@@ -68,7 +69,8 @@ impl QuietHistoryTable {
     }
 
     #[inline(always)]
-    fn get_mut(&mut self, side: usize, mv: &Move, threats: Bitboard) -> &mut i16 {
+    fn get_mut(&mut self, side: usize, mv: &Move, threats: &Threats) -> &mut i16 {
+        let threats = threats.for_role(mv.role());
         let from = mv.from().unwrap();
         let to   = mv.to();
         &mut self.table[side][threats.contains(from) as usize][threats.contains(to) as usize][from.to_usize()][to.to_usize()]
@@ -79,8 +81,9 @@ impl QuietHistoryTable {
         &self,
         pos: &Chess,
         mv: &Move,
-        threats: Bitboard
+        threats: &Threats,
     ) -> i32 {
+        let threats = threats.for_role(mv.role());
         let side = pos.turn() as usize;
         let from = mv.from().unwrap();
         let to = mv.to();
@@ -96,7 +99,7 @@ impl QuietHistoryTable {
         bonus: i32,
         malus: i32,
         quiets_searched: &[Move],
-        threats: Bitboard
+        threats: &Threats
     ) {
         let side = pos.turn() as usize;
 

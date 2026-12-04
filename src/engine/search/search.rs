@@ -2,12 +2,13 @@ use std::cmp;
 use std::sync::atomic::Ordering;
 
 use std::time::{Duration, Instant};
-use shakmaty::{attacks, Bitboard, Chess, EnPassantMode, Move, Position};
+use shakmaty::{Bitboard, Chess, EnPassantMode, Move, Position};
 use shakmaty::zobrist::{Zobrist64};
 use crate::engine::eval::{evaluate};
 use crate::engine::search::context::{make_move_nnue, unmake_move_nnue, SearchContext};
 use crate::engine::search::pv::PvTable;
 use crate::engine::search::see::see;
+use crate::engine::threats::threats;
 use crate::engine::time_manager::{TimeBudget, TimeManager};
 use crate::engine::tt::{ encode_move, score_from_tt, tt_store, validate_move, Bound};
 use crate::engine::types::{DRAW_SCORE, MATE_SCORE, MAX_INF, MAX_PLY, MIN_INF, NO_EVAL};
@@ -500,7 +501,7 @@ pub fn negamax(
         {
             if is_quiet{
                 let hist =
-                    ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
+                    ctx.history.quiet.get(pos, &mv, &ctx.stack.threats[ply])
                     + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves);
                 if hist < -(ctx.params.hist_prune_margin * depth as i32) {
                     continue;
@@ -651,7 +652,7 @@ pub fn negamax(
                     reduction -= 1;
                 }
 
-                let hist_red = (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
+                let hist_red = (ctx.history.quiet.get(pos, &mv, &ctx.stack.threats[ply])
                     + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)) / (ctx.params.lmr_history_divisor);
 
                 reduction -= hist_red;
@@ -699,7 +700,7 @@ pub fn negamax(
 
                 ctx.store_killer(ply, mv);
 
-                ctx.history.quiet.update(pos,&mv,bonus,malus,&quiets_searched, ctx.stack.threats[ply]); // Update quiet history, bonus for move, malus for quiets searched
+                ctx.history.quiet.update(pos,&mv,bonus,malus,&quiets_searched, &ctx.stack.threats[ply]); // Update quiet history, bonus for move, malus for quiets searched
 
                 ctx.history.continuation.update(ply, &mv, bonus, malus, &quiets_searched, &ctx.stack.moves); // Update continuation history, bonus for move, malus for quiets searched
 
@@ -906,16 +907,4 @@ fn minors_or_majors(pos : &Chess) -> Bitboard {
 #[inline(always)]
 fn is_mate_score(score : i32) -> bool {
     score.abs() >= MATE_SCORE-MAX_PLY as i32
-}
-
-#[inline(always)]
-pub fn threats(pos: &Chess) -> Bitboard {
-    let board = pos.board();
-    let occupied = board.occupied();
-    let mut threats = Bitboard::EMPTY;
-    for sq in board.by_color(!pos.turn()) {
-        let piece = board.piece_at(sq).unwrap();
-        threats |= attacks::attacks(sq, piece, occupied);
-    }
-    threats
 }

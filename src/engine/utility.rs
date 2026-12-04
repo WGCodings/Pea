@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
-use shakmaty::{Chess, fen::Fen, CastlingMode, Move, Position, Role, Bitboard};
+use shakmaty::{Chess, fen::Fen, CastlingMode, Move, Position, Role};
 use crate::engine::corrhist::{CorrHistTables};
 use crate::engine::history::HistoryTables;
 use crate::engine::params::Params;
@@ -9,6 +9,7 @@ use crate::engine::search::context::{NNUEState, SearchContext, Stack};
 use crate::engine::search::ordering::MoveOrdering;
 use crate::engine::search::pv::PvTable;
 use crate::engine::search::search::SearchStats;
+use crate::engine::threats::Threats;
 use crate::engine::tt::TranspositionTable;
 use crate::engine::types::{MATE_SCORE, MOM, MAX_PLY, P_A, P_B};
 use crate::nnue::network::Network;
@@ -175,7 +176,7 @@ pub fn build_search_context<'a>(
             moves:            [None; MAX_PLY],
             evals:            [0; MAX_PLY],
             double_exts:      [0; MAX_PLY],
-            threats:          [Bitboard::EMPTY; MAX_PLY],
+            threats:          [Threats::EMPTY; MAX_PLY],
         },
         root_move_nodes:      [[0; 64]; 64],
         excluded_move:        [None; MAX_PLY],

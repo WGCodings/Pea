@@ -1,13 +1,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::time::{Duration, Instant};
-use shakmaty::{Bitboard, Board, Chess, Color, Move, Position, Role, Square};
+use shakmaty::{Board, Chess, Color, Move, Position, Role, Square};
 use crate::engine::corrhist::{CorrHistTables};
 use crate::engine::finny::{FinnyTable};
 use crate::engine::history::HistoryTables;
 use crate::engine::params::Params;
 use crate::engine::search::ordering::MoveOrdering;
 use crate::engine::search::search::SearchStats;
+use crate::engine::threats::Threats;
 use crate::engine::tt::TranspositionTable;
 use crate::engine::types::MAX_PLY;
 use crate::nnue::network::{calculate_index, get_bucket, role_index, update_into, Accumulator, Network};
@@ -17,7 +18,7 @@ pub struct Stack {
     pub moves: [Option<Move>; MAX_PLY],
     pub evals: [i32; MAX_PLY],
     pub double_exts: [i32; MAX_PLY],
-    pub threats : [Bitboard; MAX_PLY]
+    pub threats : [Threats; MAX_PLY]
 }
 // The searchcontext is passed on during the search and contains parameters, time management, history, tt tables etc
 pub struct SearchContext<'a> {
