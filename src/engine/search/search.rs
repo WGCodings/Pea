@@ -6,6 +6,7 @@ use shakmaty::{attacks, Bitboard, Chess, EnPassantMode, Move, Position};
 use shakmaty::zobrist::{Zobrist64};
 use crate::engine::eval::{evaluate};
 use crate::engine::search::context::{make_move_nnue, unmake_move_nnue, SearchContext};
+use crate::engine::search::ordering::{MovePicker, NO_SEE};
 use crate::engine::search::pv::PvTable;
 use crate::engine::search::see::see;
 use crate::engine::time_manager::{TimeBudget, TimeManager};
@@ -317,7 +318,7 @@ pub fn negamax(
         can_futility_prune = static_eval+margin <= alpha;
     }
 
-    let mut moves = pos.legal_moves();
+    let moves = pos.legal_moves();
 
 
     // best move is encoded in the tt as 16 bits but does not contain all info,
@@ -445,16 +446,17 @@ pub fn negamax(
 
     ctx.stack.threats[ply] = threats(pos);
 
-    ctx.ordering.order_moves(pos, ctx,  tt_move.as_ref(), &ctx.killers[ply], ply, &mut moves);
+    let mut picker = MovePicker::new(&moves);
 
-
-    for mv in moves {
+    while let (Some(mv), mut seeee) = picker.pick_nick(&ctx.ordering, pos, ctx, tt_move.as_ref(), &ctx.killers[ply], ply) {
         // Skip excluded move (used during singular extension search)
         if ctx.excluded_move[ply] == Some(mv) {
             continue;
         }
 
-        let see= see(pos,mv);
+        if seeee == NO_SEE{
+            seeee = see(pos, mv);
+        }
 
         local_pv.clear();
 
@@ -485,7 +487,7 @@ pub fn negamax(
             && !in_check
             && moves_searched > lmp_moves
             && is_quiet {
-            if see <= 0 {
+            if seeee <= 0 {
                 continue;
             }
         }
@@ -525,12 +527,12 @@ pub fn negamax(
         // From WIKI : This is usually done with a linear depth margin for captures, and a quadratic depth margin for quiets, though such details may vary.
 
         if !is_pv && !is_root && !in_check && !is_quiet{
-            if (see as i32) <  - ctx.params.hpp_tactical_scaling * depth as i32  {
+            if (seeee as i32) <  - ctx.params.hpp_tactical_scaling * depth as i32  {
                 continue;
             }
         }
         if !is_pv && !is_root && !in_check && is_quiet{
-            if (see as i32) <  - ctx.params.hpp_quiet_scaling * depth as i32 * depth as i32  {
+            if (seeee as i32) <  - ctx.params.hpp_quiet_scaling * depth as i32 * depth as i32  {
                 continue;
             }
         }
@@ -640,7 +642,7 @@ pub fn negamax(
                 reduction -= corr.abs()/ctx.params.lmr_corr_scaling;
 
 
-                if see as i32 <= ctx.params.lmr_see_thr {
+                if seeee as i32 <= ctx.params.lmr_see_thr {
                     reduction += 1;
                 }
 
