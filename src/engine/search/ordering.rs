@@ -110,16 +110,11 @@ impl MoveOrdering {
         // ============================================================
         // 4. Quiet move ordering : Continuation history + normal history
         // ============================================================
-        let side = pos.turn() as usize;
         let piece = mv.role() as usize-1;
-        let from = mv.from().unwrap().to_usize();
         let to    = mv.to() as usize;
         
-        // TODO change to getters later so that table can be private
-
-        let mut score = ctx.history.quiet.table[side][from][to] as i32;
-
-
+        let mut score = ctx.history.quiet.get(pos, mv, ctx.stack.threats[ply]);
+        
         // onlY compare even plies ago, 1,2,2n ply continuation
         for i in 0..MAX_PLY_CONTINUATION_HISTORY {
             if ply > i  && ((1+i)%2 ==0 || i==0) {
