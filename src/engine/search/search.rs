@@ -496,6 +496,41 @@ pub fn negamax(
             }
         }
 
+        if seeee == NO_SEE{
+            seeee = see(pos, mv);
+        }
+        // =====================================================================================================================//
+        // LATE MOVE PRUNING                                                                                                    //
+        // =====================================================================================================================//
+        // TODO add history to tune threshold
+        let lmp_moves= ctx.params.lmp_base +depth as i32 * ctx.params.lmp_lin_scaling + depth as i32 * depth as i32 * ctx.params.lmp_quad_scaling;
+        if depth <= ctx.params.lmp_max_depth as usize
+            && !is_pv
+            && !in_check
+            && moves_searched > lmp_moves
+            && is_quiet {
+            if seeee <= 0 {
+                continue;
+            }
+        }
+        // =====================================================================================================================//
+        // HANGING PIECE PRUNING                                                                                                //
+        // Prunes bad captures and quiet moves that hang pieces. It feels a little dangerous but it works so I leave it for now //
+        // To be tuned later.                                                                                                   //
+        // =====================================================================================================================//
+        // From WIKI : This is usually done with a linear depth margin for captures, and a quadratic depth margin for quiets, though such details may vary.
+
+        if !is_pv && !is_root && !in_check && !is_quiet{
+            if (seeee as i32) <  - ctx.params.hpp_tactical_scaling * depth as i32  {
+                continue;
+            }
+        }
+        if !is_pv && !is_root && !in_check && is_quiet{
+            if (seeee as i32) <  - ctx.params.hpp_quiet_scaling * depth as i32 * depth as i32  {
+                continue;
+            }
+        }
+
         // =========================================================
         // SINGULAR EXTENSIONS (Thanks to Simbelmyne)
         // =========================================================
@@ -547,41 +582,6 @@ pub fn negamax(
                     extension -= 2;
                 }
                 */
-            }
-        }
-
-        if seeee == NO_SEE{
-            seeee = see(pos, mv);
-        }
-        // =====================================================================================================================//
-        // LATE MOVE PRUNING                                                                                                    //
-        // =====================================================================================================================//
-        // TODO add history to tune threshold
-        let lmp_moves= ctx.params.lmp_base +depth as i32 * ctx.params.lmp_lin_scaling + depth as i32 * depth as i32 * ctx.params.lmp_quad_scaling;
-        if depth <= ctx.params.lmp_max_depth as usize
-            && !is_pv
-            && !in_check
-            && moves_searched > lmp_moves
-            && is_quiet {
-            if seeee <= 0 {
-                continue;
-            }
-        }
-        // =====================================================================================================================//
-        // HANGING PIECE PRUNING                                                                                                //
-        // Prunes bad captures and quiet moves that hang pieces. It feels a little dangerous but it works so I leave it for now //
-        // To be tuned later.                                                                                                   //
-        // =====================================================================================================================//
-        // From WIKI : This is usually done with a linear depth margin for captures, and a quadratic depth margin for quiets, though such details may vary.
-
-        if !is_pv && !is_root && !in_check && !is_quiet{
-            if (seeee as i32) <  - ctx.params.hpp_tactical_scaling * depth as i32  {
-                continue;
-            }
-        }
-        if !is_pv && !is_root && !in_check && is_quiet{
-            if (seeee as i32) <  - ctx.params.hpp_quiet_scaling * depth as i32 * depth as i32  {
-                continue;
             }
         }
 
