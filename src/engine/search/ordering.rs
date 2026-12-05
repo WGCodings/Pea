@@ -91,7 +91,7 @@ impl MoveOrdering {
                 return 750_000
             }
             else {
-                return 5000 + see as i32;
+                return -5_000 + see as i32;
             }
 
         }
