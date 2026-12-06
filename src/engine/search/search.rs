@@ -658,7 +658,18 @@ pub fn negamax(
             score = -negamax(&child_pos, ctx, (extended_depth - 1 - red_clamped).max(0) , ply + 1, -alpha-1, -alpha, true, true, &mut local_pv);
 
             if score > alpha && red_clamped >0 {
-                score = -negamax(&child_pos, ctx, (extended_depth - 1).max(0), ply + 1, -alpha - 1, -alpha, true, !cut_node, &mut local_pv);
+                // Based on idea in Stockfish
+                // if reduced search beats alpha, check by how much. If it is a lot better, search deeper, else search shallower
+                let reduced_depth = (extended_depth - 1 - red_clamped) as i32;
+                let mut new_depth = (extended_depth - 1) as i32;
+
+                let do_deeper    = score > best_score + 50;
+                let do_shallower = score < best_score + 10;
+                new_depth += do_deeper as i32 - do_shallower as i32;
+
+                if new_depth > reduced_depth {
+                    score = -negamax(&child_pos, ctx, new_depth as usize, ply + 1, -alpha - 1, -alpha, true, !cut_node, &mut local_pv);
+                }
             }
             if score > alpha && score < beta {
                 score = -negamax(&child_pos, ctx, (extended_depth - 1).max(0), ply + 1, -beta, -alpha, true, false, &mut local_pv);
