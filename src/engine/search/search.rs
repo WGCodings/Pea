@@ -492,7 +492,7 @@ pub fn negamax(
                 let hist =
                     ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
                         + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)
-                        + ctx.history.pawn.get(pos, &mv, ctx.stack.pawn_keys[ply]);
+                        + 0*ctx.history.pawn.get(pos, &mv, ctx.stack.pawn_keys[ply]);
                 if hist < -(ctx.params.hist_prune_margin * depth as i32) {
                     continue;
                 }
@@ -650,7 +650,7 @@ pub fn negamax(
 
                 let hist_red = (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
                     + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)
-                    + ctx.history.pawn.get(pos, &mv, ctx.stack.pawn_keys[ply])
+                    + 0*ctx.history.pawn.get(pos, &mv, ctx.stack.pawn_keys[ply])
                 ) / (ctx.params.lmr_history_divisor);
 
                 reduction -= hist_red;
