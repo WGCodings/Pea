@@ -115,7 +115,7 @@ Below is a table of Elo estimates from having the engine play against other engi
 | v8.0 (Net 0) | 2993              | /                       | /                                                            | /                                                        |
 | v9.0 (Net 0) | 3193              | /                       | 3264                                                         | 3223                                                     |
 | v9.1 (Net 0) | 3388              | /                       | 3383                                                         | 3344                                                     |
-| v10.0.0      | 3563              | 3541                    | /                                                            | /                                                        |
+| v10.0.0      | 3563              | 3541                    | /                                                            | 3451                                                     |
 ---
 
 

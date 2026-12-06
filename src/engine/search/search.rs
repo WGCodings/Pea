@@ -49,7 +49,7 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
     ctx.start_time = start_time;
     (*ctx.stop).store(false, Ordering::Relaxed);
 
-    ctx.tt.increment_age(); // TODO put this after search has finished,no?
+    ctx.tt.increment_age();
 
     let mut tm = TimeManager::new(budget, start_time);
     let mut best_score = MIN_INF;
@@ -243,14 +243,13 @@ pub fn negamax(
     // NULL MOVE PRUNING                                                                                                    //
     // =====================================================================================================================//
     let nmp_margin : i32 = -ctx.params.nmp_margin + ctx.params.nmp_scaling * depth as i32 + ctx.params.nmp_improving_scaling * improving as i32 ;
-    // TODO remove !is_pv
+
     if  do_pruning && !in_check && !is_pv &&
         static_eval + nmp_margin >= beta &&
         do_null && !is_root && cut_node &&
         depth >=ctx.params.nmp_min_depth as usize {
 
         // TODO add term (static_eval-beta)/divisor to reduction formula
-        // TODO add cutnode condition
 
         let mut reduction = (ctx.params.nmp_base_reduction as usize + depth/ctx.params.nmp_reduction_scaling as usize).min(depth);
 
@@ -619,7 +618,6 @@ pub fn negamax(
                 // Base reductionQ
                 reduction = (ctx.params.lmr_red_constant+(depth as f32).ln() * (moves_searched as f32).ln()/ctx.params.lmr_red_scaling) as i32;
 
-                // TODO increase reduction if not improving/cut node/expected cut node
                 // TODO decrease if passed pawn push
 
                 if let Some(ttm) = tt_move {
