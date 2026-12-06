@@ -6,6 +6,7 @@ pub struct HistoryTables {
     pub quiet: QuietHistoryTable,
     pub noisy: NoisyHistoryTable,
     pub continuation: ContinuationHistoryTable,
+    pub pawn : PawnHistoryTable
 }
 
 impl HistoryTables {
@@ -15,6 +16,7 @@ impl HistoryTables {
             quiet: QuietHistoryTable::new(),
             noisy: NoisyHistoryTable::new(),
             continuation: ContinuationHistoryTable::new(),
+            pawn: PawnHistoryTable::new()
         }
     }
 
@@ -22,12 +24,14 @@ impl HistoryTables {
         self.quiet.clear();
         self.noisy.clear();
         self.continuation.clear();
+        self.pawn.clear();
     }
 
     pub fn _age_entries(&mut self) {
         self.quiet._age_entries();
         self.noisy._age_entries();
         self.continuation._age_entries();
+        self.pawn._age_entries();
     }
 }
 
@@ -302,3 +306,53 @@ impl ContinuationHistoryTable {
 }
 
 
+// =====================================================================================================================//
+// PAWN HISTORY: HISTORY PER PAWN STRUCTURE                                                                             //
+// =====================================================================================================================//
+pub const PAWN_HISTORY_SIZE: usize = 512;
+
+// History indexed by pawn hash
+#[derive(Clone)]
+pub struct PawnHistoryTable {
+    pub(crate) table: Box<[[[i16; 64]; 12]; PAWN_HISTORY_SIZE]>,
+}
+
+impl PawnHistoryTable {
+    pub fn new() -> Self {
+        let table: Box<[[[i16; 64]; 12]; PAWN_HISTORY_SIZE]> =
+            vec![[[0i16; 64]; 12]; PAWN_HISTORY_SIZE].into_boxed_slice().try_into().unwrap();
+        Self { table }
+    }
+
+    pub fn clear(&mut self) {
+        self.table.iter_mut().flatten().for_each(|x| x.fill(0));
+    }
+
+    pub fn _age_entries(&mut self) {
+        self.table.iter_mut().flatten().flatten().for_each(|x| *x /= 2);
+    }
+
+    #[inline(always)]
+    fn piece_index(pos: &Chess, mv: &Move) -> usize {
+        pos.turn() as usize * 6 + mv.role() as usize - 1
+    }
+
+    #[inline(always)]
+    pub fn get(&self, pos: &Chess, mv: &Move, pawn_key: usize) -> i32 {
+        self.table[pawn_key][Self::piece_index(pos, mv)][mv.to().to_usize()] as i32
+    }
+
+    #[inline(always)]
+    pub fn update(&mut self, pos: &Chess, mv: &Move, bonus: i32, malus: i32, moves_searched: &[Move], pawn_key: usize) {
+        let entry = &mut self.table[pawn_key];
+
+        update_history_value(&mut entry[Self::piece_index(pos, mv)][mv.to().to_usize()], bonus);
+
+        // Malus for other moves already searched
+        for &m in moves_searched {
+            if m != *mv {
+                update_history_value(&mut entry[Self::piece_index(pos, &m)][m.to().to_usize()], -malus);
+            }
+        }
+    }
+}

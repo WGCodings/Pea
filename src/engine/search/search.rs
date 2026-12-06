@@ -5,6 +5,8 @@ use std::time::{Duration, Instant};
 use shakmaty::{attacks, Bitboard, Chess, EnPassantMode, Move, Position};
 use shakmaty::zobrist::{Zobrist64};
 use crate::engine::eval::{evaluate};
+use crate::engine::hash::Hash;
+use crate::engine::history::PAWN_HISTORY_SIZE;
 use crate::engine::search::context::{make_move_nnue, unmake_move_nnue, SearchContext};
 use crate::engine::search::ordering::{MovePicker};
 use crate::engine::search::pv::PvTable;
@@ -444,6 +446,7 @@ pub fn negamax(
     let mut node_type = Bound::Upper;
 
     ctx.stack.threats[ply] = threats(pos);
+    ctx.stack.pawn_keys[ply] = Hash::pawnhash(pos).0 as usize % PAWN_HISTORY_SIZE;
 
     let mut picker = MovePicker::new(&moves);
 
@@ -488,7 +491,8 @@ pub fn negamax(
             if is_quiet{
                 let hist =
                     ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
-                        + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves);
+                        + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)
+                        + ctx.history.pawn.get(pos, &mv, ctx.stack.pawn_keys[ply]);
                 if hist < -(ctx.params.hist_prune_margin * depth as i32) {
                     continue;
                 }
@@ -645,7 +649,9 @@ pub fn negamax(
                 }
 
                 let hist_red = (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
-                    + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)) / (ctx.params.lmr_history_divisor);
+                    + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)
+                    + ctx.history.pawn.get(pos, &mv, ctx.stack.pawn_keys[ply])
+                ) / (ctx.params.lmr_history_divisor);
 
                 reduction -= hist_red;
 
@@ -696,6 +702,7 @@ pub fn negamax(
 
                 ctx.history.continuation.update(ply, &mv, bonus, malus, &quiets_searched, &ctx.stack.moves); // Update continuation history, bonus for move, malus for quiets searched
 
+                ctx.history.pawn.update(pos, &mv, bonus, malus, &quiets_searched, ctx.stack.pawn_keys[ply]); // Update pawn history
             }else {
                 ctx.history.noisy.update(pos,&mv,bonus,malus,&tacticals_searched);
             }

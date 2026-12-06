@@ -84,8 +84,9 @@ impl MoveOrdering {
         // ============================================================
         let piece = mv.role() as usize-1;
         let to    = mv.to() as usize;
-        
-        let mut score = ctx.history.quiet.get(pos, mv, ctx.stack.threats[ply]);
+
+        let mut score = ctx.history.quiet.get(pos, mv, ctx.stack.threats[ply])
+            + ctx.history.pawn.get(pos, mv, ctx.stack.pawn_keys[ply]);
         
         // onlY compare even plies ago, 1,2,2n ply continuation
         for i in 0..MAX_PLY_CONTINUATION_HISTORY {
