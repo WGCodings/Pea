@@ -90,12 +90,13 @@ impl MoveOrdering {
         // onlY compare even plies ago, 1,2,2n ply continuation
         for i in 0..MAX_PLY_CONTINUATION_HISTORY {
             if ply > i  && ((1+i)%2 ==0 || i==0) {
+                let shift = match i { 0 => 0, 1 => 1, _ => 2 };
                 if let Some(prev) = ctx.stack.moves[ply - 1 - i] {
                     let prev_piece = prev.role() as usize - 1;
                     let prev_to    = prev.to() as usize;
 
 
-                    score += ctx.history.continuation.table[i][prev_piece][prev_to][piece][to] as i32;
+                    score += (ctx.history.continuation.table[i][prev_piece][prev_to][piece][to] as i32) >> shift;
                 }
             }
         }

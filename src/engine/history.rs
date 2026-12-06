@@ -250,10 +250,11 @@ impl ContinuationHistoryTable {
 
         for i in 0..MAX_PLY_CONTINUATION_HISTORY {
             if ply > i && ((i+1)%2 == 0 || i == 0) {
+                let shift = match i { 0 => 0, 1 => 1, _ => 2 };
                 if let Some(prev) = moves[ply - 1 - i] {
                     let prev_piece = prev.role() as usize - 1;
                     let prev_to = prev.to() as usize;
-                    score += self.table[i][prev_piece][prev_to][piece][to] as i32;
+                    score += (self.table[i][prev_piece][prev_to][piece][to] as i32) >> shift;
                 }
             }
         }
