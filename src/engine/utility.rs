@@ -180,6 +180,7 @@ pub fn build_search_context<'a>(
         root_move_nodes:      [[0; 64]; 64],
         excluded_move:        [None; MAX_PLY],
         material_scaling,
-        hmc_scaling
+        hmc_scaling,
+        nmp_min_ply: 0,
     }
 }

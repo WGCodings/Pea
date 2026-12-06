@@ -247,6 +247,7 @@ pub fn negamax(
     if  do_pruning && !in_check && !is_pv &&
         static_eval + nmp_margin >= beta &&
         do_null && !is_root && cut_node &&
+        ply >= ctx.nmp_min_ply &&
         depth >=ctx.params.nmp_min_depth as usize {
 
         // TODO add term (static_eval-beta)/divisor to reduction formula
@@ -270,27 +271,23 @@ pub fn negamax(
 
         if (*ctx.stop).load(Ordering::Relaxed){ return DRAW_SCORE;}
 
-        if score >= beta  {
+        if score >= beta && !is_mate_score(score) {
 
-            if !is_mate_score(score){
+            // low depth or in verification, dont verify again
+            if ctx.nmp_min_ply > 0 || depth < ctx.params.nmp_verif_depth as usize {
                 return beta;
             }
 
-            /*
+            // Source stockfish for idea
+            ctx.nmp_min_ply = ply + 3 * (depth - reduction) / 4;
+            let v_score = negamax(pos, ctx, depth - reduction, ply, beta - 1, beta, false, false, &mut PvTable::new());
+            ctx.nmp_min_ply = 0;
 
-            if depth < ctx.params.nmp_verif_depth as usize && beta < MATE_SCORE - 128{
-                if score > MATE_SCORE - 128{
-                    return beta
-                }
-                return score;
-            }
-            let v_score = negamax(&child_pos, ctx, depth - reduction, ply + 1, beta-1, beta, false, &mut PvTable::new());
+            if (*ctx.stop).load(Ordering::Relaxed){ return DRAW_SCORE;}
 
             if v_score >= beta {
-                return v_score;
+                return beta;
             }
-
-             */
 
         }
     }
