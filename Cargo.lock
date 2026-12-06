@@ -6,6 +6,7 @@ version = 4
 name = "Pea"
 version = "10.1.0"
 dependencies = [
+ "arrayvec",
  "glob",
  "rand",
  "serde",

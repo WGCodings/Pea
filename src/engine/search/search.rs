@@ -6,6 +6,7 @@ use shakmaty::{attacks, Bitboard, Chess, EnPassantMode, Move, Position};
 use shakmaty::zobrist::{Zobrist64};
 use crate::engine::eval::{evaluate};
 use crate::engine::search::context::{make_move_nnue, unmake_move_nnue, SearchContext};
+use crate::engine::search::ordering::{MovePicker};
 use crate::engine::search::pv::PvTable;
 use crate::engine::search::see::see;
 use crate::engine::time_manager::{TimeBudget, TimeManager};
@@ -317,7 +318,7 @@ pub fn negamax(
         can_futility_prune = static_eval+margin <= alpha;
     }
 
-    let mut moves = pos.legal_moves();
+    let moves = pos.legal_moves();
 
 
     // best move is encoded in the tt as 16 bits but does not contain all info,
@@ -445,24 +446,18 @@ pub fn negamax(
 
     ctx.stack.threats[ply] = threats(pos);
 
-    ctx.ordering.order_moves(pos, ctx,  tt_move.as_ref(), &ctx.killers[ply], ply, &mut moves);
+    let mut picker = MovePicker::new(&moves);
 
-
-    for mv in moves {
+    while let Some(mv) = picker.pick_nick(&ctx.ordering, pos, ctx, tt_move.as_ref(), &ctx.killers[ply], ply) {
         // Skip excluded move (used during singular extension search)
         if ctx.excluded_move[ply] == Some(mv) {
             continue;
         }
 
-        let see= see(pos,mv);
-
         local_pv.clear();
 
         let is_capture = mv.is_capture();
         let is_quiet = !is_capture && !mv.is_promotion() ;
-
-
-
 
         // TODO TEST IF PROMOTIONS ARE BEST ADDED TO QUIETS OR TACTICALS
         // Punish bad quiets and tacticals
@@ -474,6 +469,35 @@ pub fn negamax(
         if !is_quiet {
             tacticals_searched.push(mv);
         }
+
+        // =====================================================================================================================//
+        // FUTILITY PRUNING PART 2                                                                                              //
+        // =====================================================================================================================//
+        if can_futility_prune && moves_searched >ctx.params.fp_min_moves_searched && is_quiet{
+            continue;
+        }
+
+        // =====================================================================================================================//
+        // QUIET HISTORY PRUNING                                                                                                      //
+        // =====================================================================================================================//
+        // TODO FINETUNE PARAMETERS TO MAKE IT WORK ADD CAPTURE HISTORY PRUNING WITH LARGER MARGIN
+        if !in_check
+            && !is_pv
+            && depth <= ctx.params.hist_prune_depth as usize
+            && moves_searched > 0  // never prune first move?
+        {
+            if is_quiet{
+                let hist =
+                    ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
+                        + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves);
+                if hist < -(ctx.params.hist_prune_margin * depth as i32) {
+                    continue;
+                }
+            }
+        }
+
+
+        let see = see(pos, mv);
 
         // =====================================================================================================================//
         // LATE MOVE PRUNING                                                                                                    //
@@ -489,34 +513,6 @@ pub fn negamax(
                 continue;
             }
         }
-        // =====================================================================================================================//
-        // QUIET HISTORY PRUNING                                                                                                      //
-        // =====================================================================================================================//
-        // TODO FINETUNE PARAMETERS TO MAKE IT WORK ADD CAPTURE HISTORY PRUNING WITH LARGER MARGIN
-        if !in_check
-            && !is_pv
-            && depth <= ctx.params.hist_prune_depth as usize
-            && moves_searched > 0  // never prune first move?
-        {
-            if is_quiet{
-                let hist =
-                    ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
-                    + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves);
-                if hist < -(ctx.params.hist_prune_margin * depth as i32) {
-                    continue;
-                }
-            }
-        }
-
-
-        // =====================================================================================================================//
-        // FUTILITY PRUNING PART 2                                                                                              //
-        // =====================================================================================================================//
-        if can_futility_prune && moves_searched >ctx.params.fp_min_moves_searched && is_quiet{
-            continue;
-        }
-
-
         // =====================================================================================================================//
         // HANGING PIECE PRUNING                                                                                                //
         // Prunes bad captures and quiet moves that hang pieces. It feels a little dangerous but it works so I leave it for now //
@@ -539,7 +535,6 @@ pub fn negamax(
         // SINGULAR EXTENSIONS (Thanks to Simbelmyne)
         // =========================================================
         let mut extension: i32 = 0;
-
 
         if let Some((ref se_mv, tt_score)) = se_info {
             if *se_mv == mv  {
@@ -582,7 +577,7 @@ pub fn negamax(
                     extension -= 1;
                 }
                 /*
-                        
+
                 else if cut_node {
                     extension -= 2;
                 }

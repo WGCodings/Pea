@@ -2,12 +2,11 @@ use shakmaty::{Chess, Move, MoveList, Position, Role};
 use crate::engine::search::context::SearchContext;
 use crate::engine::search::see::see;
 use crate::engine::types::MAX_PLY_CONTINUATION_HISTORY;
-
+use arrayvec::ArrayVec;
 #[derive(Clone)]
 pub struct MoveOrdering {
     mvv_lva: [[i32; 6]; 6],
 }
-
 impl MoveOrdering {
 
     // =====================================================================================================================//
@@ -27,33 +26,6 @@ impl MoveOrdering {
         }
 
         Self { mvv_lva: table }
-    }
-
-    // =====================================================================================================================//
-    // ORDER MOVES BASED ON SCORE                                                                                           //
-    // =====================================================================================================================//
-    #[inline(always)]
-    pub fn order_moves(
-        &self,
-        pos: &Chess,
-        ctx : &SearchContext,
-        tt_move: Option<&Move>,
-        killers: &[Option<Move>; 3],
-        ply : usize,
-        moves: &mut MoveList,
-    ) {
-        let mut scored: Vec<(i32, Move)> = Vec::with_capacity(moves.len());
-
-        for mv in moves.drain(..) {
-            let score = self.score_move(pos, ctx, &mv, tt_move, killers,ply);
-            scored.push((score, mv));
-        }
-
-        // Sort descending by score
-        scored.sort_unstable_by(|a, b| b.0.cmp(&a.0));
-
-        // Rebuild move list
-        moves.extend(scored.into_iter().map(|(_, mv)| mv));
     }
 
     // =====================================================================================================================//
@@ -85,10 +57,10 @@ impl MoveOrdering {
             let see = see(pos, *mv);
 
             if see > 0{
-                return 800_000 + see as i32
+                return 800_000 + see as i32;
             }
             else if see == 0{
-                return 750_000
+                return 750_000;
             }
             else {
                 return -5_000 + see as i32;
@@ -159,5 +131,93 @@ impl MoveOrdering {
         let victim = victim_role as usize - 1;
 
         self.mvv_lva[attacker][victim]
+    }
+}
+
+const NO_SCORE: i32 = i32::MIN >> 8;
+
+pub struct MovePicker<'a> {
+    moves: &'a MoveList,
+    keys: ArrayVec<i32, 256>, // get a reference of movelist to reduce stack, keep track of move by keeping keys based on score and move index
+    idx: usize,         // what move in list we on
+    stage: u8,          // 0: ttmove, 1: score captures and killers, 2: all rest
+}
+
+#[inline(always)]
+fn key(score: i32, i: usize) -> i32 { (score << 8) | i as i32 }
+#[inline(always)]
+fn index(key: i32) -> usize { (key & 0xFF) as usize }
+#[inline(always)]
+fn score(key: i32) -> i32 { key >> 8 }
+
+impl <'a> MovePicker<'a> {
+    // get reference to movelist, store packed score/index
+    #[inline(always)]
+    pub fn new(moves: &'a MoveList) -> Self {
+        let mut keys = ArrayVec::new();
+        for i in 0..moves.len() {
+            keys.push(key(NO_SCORE, i));
+        }
+        MovePicker { moves, keys, idx: 0, stage: 0 }
+    }
+
+    #[inline(always)]
+    pub fn pick_nick(&mut self, ordering: &MoveOrdering, pos: &Chess, ctx: &SearchContext,
+                tt_move: Option<&Move>, killers: &[Option<Move>; 3], ply: usize) -> Option<Move> {
+        let len = self.moves.len();
+
+        if self.idx >= len { return None; }
+
+        // return tt move and put it in front of movelist
+        if self.stage == 0 {
+            self.stage = 1;
+            if let Some(tt) = tt_move {
+                if let Some(j) = self.keys.iter().position(|&k| self.moves[index(k)] == *tt) {
+                    self.keys.swap(0, j);
+                    self.idx = 1;
+                    return Some(*tt);
+                }
+            }
+        }
+
+        // get captures and killers and score them
+        if self.stage == 1 {
+            for j in self.idx..len {
+                let i = index(self.keys[j]);
+                let mv = self.moves[i];
+                if mv.is_capture() || killers.contains(&Some(mv)) {
+                    self.keys[j] = key(ordering.score_move(pos, ctx, &mv, tt_move, killers, ply), i);
+                }
+            }
+            self.stage = 2;
+        }
+
+        // select killers and captures based on score
+        // find best scored and return move
+        // only do quiets after all (good) captures and killers are done
+        if self.stage == 2 {
+            let mut best = self.idx;
+            for j in self.idx + 1..len {
+                if self.keys[j] > self.keys[best] { best = j; }
+            }
+
+            if score(self.keys[best]) >= 698_000{
+                self.keys.swap(self.idx, best);
+            } else {
+                // all captures/killers done, do quiets and sort them all at once
+                for j in self.idx..len {
+                    if score(self.keys[j]) == NO_SCORE {
+                        let i = index(self.keys[j]);
+                        self.keys[j] = key(ordering.score_move(pos, ctx, &self.moves[i], tt_move, killers, ply), i);
+                    }
+                }
+                self.keys[self.idx..len].sort_unstable_by(|a, b| b.cmp(a));
+                self.stage = 3;
+            }
+        }
+
+        let i = index(self.keys[self.idx]);
+        self.idx += 1;
+        Some(self.moves[i])
     }
 }
