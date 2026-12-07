@@ -54,7 +54,8 @@ pub struct SearchContext<'a> {
 
     pub excluded_move: [Option<Move>; MAX_PLY], // excluded moves for Singular extensions
     pub material_scaling: bool,
-    pub hmc_scaling: bool
+    pub hmc_scaling: bool,
+    pub nmp_min_ply: usize
 }
 
 impl<'a> SearchContext<'a> {
