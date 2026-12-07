@@ -361,7 +361,7 @@ pub fn negamax(
             .clamp(0,depth-1);
 
         let mut captures = pos.capture_moves();
-        ctx.ordering.order_captures(pos, &mut captures);
+        ctx.ordering.order_captures(pos, &mut captures, tt_move.as_ref());
 
         for mv in captures {
 
@@ -784,12 +784,14 @@ pub fn quiescence(
     }
 
     let mut node_type = Bound::Upper;
+    let mut best_move = None;
     //let mut moves_searched = 0;
 
     // Check evasions
     let mut moves = pos.capture_moves();
 
-    ctx.ordering.order_captures(pos, &mut moves);
+    let tt_move = tt_entry.as_ref().and_then(|e| validate_move(encode_move(e.best_move), &moves));
+    ctx.ordering.order_captures(pos, &mut moves, tt_move.as_ref());
 
     for mv in moves {
 
@@ -824,13 +826,13 @@ pub fn quiescence(
         unmake_move_nnue(pos, ctx.network, &mut ctx.nnue);
 
         if score >= beta {
-            //node_type = Bound::Lower;
-            // TODO try return score here
+            tt_store(hash, ctx, 0, score, raw_eval,Bound::Lower,Some(mv),ply);
             return beta;
         }
 
         if score > alpha {
             node_type = Bound::Exact;
+            best_move = Some(mv);
             alpha = score;
         }
     }
@@ -840,7 +842,7 @@ pub fn quiescence(
     }
     */
     if !(*ctx.stop).load(Ordering::Relaxed) {
-        tt_store(hash, ctx, 0, alpha, raw_eval,node_type,None,ply);
+        tt_store(hash, ctx, 0, alpha, raw_eval,node_type,best_move,ply);
     }
     alpha
 }
