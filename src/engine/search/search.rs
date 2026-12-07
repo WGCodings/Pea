@@ -344,7 +344,11 @@ pub fn negamax(
 
     let probcut_beta = beta + ctx.params.pc_beta_margin - i32::from(improving) * ctx.params.pc_improving_margin;
 
-    do_probcut = tt_entry.as_ref().is_none_or(|e| {e.score >= probcut_beta});
+    let probcut_depth = (depth as i32 - 4).max(0) as usize;
+
+    do_probcut = tt_entry.as_ref().is_none_or(|e| {
+        !(e.depth as usize >= probcut_depth + 1 && score_from_tt(e.score, ply) < probcut_beta)
+    });
 
 
     if !is_excluded
@@ -354,12 +358,7 @@ pub fn negamax(
         && !is_mate_score(beta)
         && do_probcut
         && cut_node
-        && false
     {
-        let probcut_depth = (depth - 3 - ((static_eval-beta)/ctx.params.pc_depth_divisor) as usize)
-            .clamp(0,ctx.params.pc_min_depth as usize)
-            .clamp(0,depth-1);
-
         let mut captures = pos.capture_moves();
         ctx.ordering.order_captures(pos, &mut captures);
 
@@ -367,7 +366,7 @@ pub fn negamax(
 
             // TODO only do probcut for captures with high histroy?
 
-            if see(pos,mv) as i32 <= ctx.params.pc_see_thr {
+            if (see(pos,mv) as i32) < probcut_beta - static_eval {
                 continue;
             }
 
@@ -402,6 +401,8 @@ pub fn negamax(
             unmake_move_nnue(pos, ctx.network, &mut ctx.nnue);
 
             ctx.stack.moves[ply] = None;
+
+            if (*ctx.stop).load(Ordering::Relaxed){ return DRAW_SCORE;}
 
             if probcut_score >= probcut_beta {
                 tt_store(hash, ctx, probcut_depth + 1, probcut_score, raw_eval, Bound::Lower, Some(mv), ply);

@@ -333,10 +333,8 @@ impl UciHandler {
             "hist_prune_margin"      => { if let Ok(x) = value.parse::<i32>() { params.hist_prune_margin = x; } }
             "hist_prune_depth"       => { if let Ok(x) = value.parse::<i32>() { params.hist_prune_depth = x; } }
             "pc_beta_margin"         => { if let Ok(x) = value.parse::<i32>() { params.pc_beta_margin = x; } }
-            "pc_depth_divisor"       => { if let Ok(x) = value.parse::<i32>() { params.pc_depth_divisor = x; } }
             "pc_min_depth"           => { if let Ok(x) = value.parse::<i32>() { params.pc_min_depth = x; } }
             "pc_improving_margin"    => { if let Ok(x) = value.parse::<i32>() { params.pc_improving_margin = x; } }
-            "pc_see_thr"             => { if let Ok(x) = value.parse::<i32>() { params.pc_see_thr = x; } }
             "corrhist_material"      => { if let Ok(x) = value.parse::<i32>() { params.corrhist_material = x; } }
             "corrhist_pawn"          => { if let Ok(x) = value.parse::<i32>() { params.corrhist_pawn = x; } }
             "corrhist_minors"        => { if let Ok(x) = value.parse::<i32>() { params.corrhist_minors = x; } }
@@ -420,10 +418,8 @@ fn _print_spsa_options(params: &Params) {
     println!("option name hist_prune_margin type spin default {} min 512 max 2048", params.hist_prune_margin);
     println!("option name hist_prune_depth type spin default {} min 2 max 10", params.hist_prune_depth);
     println!("option name pc_beta_margin type spin default {} min 64 max 512", params.pc_beta_margin);
-    println!("option name pc_depth_divisor type spin default {} min 1 max 300", params.pc_depth_divisor);
     println!("option name pc_min_depth type spin default {} min 3 max 10", params.pc_min_depth);
     println!("option name pc_improving_margin type spin default {} min -100 max 100", params.pc_improving_margin);
-    println!("option name pc_see_thr type spin default {} min -256 max 256", params.pc_see_thr);
     println!("option name corrhist_material type spin default {} min 0 max 96", params.corrhist_material);
     println!("option name corrhist_pawn type spin default {} min 0 max 96", params.corrhist_pawn);
     println!("option name corrhist_minors type spin default {} min 0 max 96", params.corrhist_minors);

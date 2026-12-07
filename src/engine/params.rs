@@ -65,10 +65,8 @@ pub struct Params {
     pub hist_prune_margin: i32,
     pub hist_prune_depth: i32,
     pub pc_beta_margin: i32,
-    pub pc_depth_divisor: i32,
     pub pc_min_depth: i32,
     pub pc_improving_margin: i32,
-    pub pc_see_thr: i32,
 
     pub corrhist_material: i32,
     pub corrhist_pawn: i32,
@@ -154,10 +152,8 @@ impl Params {
             hist_prune_depth: 4,
             // probcut
             pc_beta_margin: 267,
-            pc_depth_divisor: 124,
             pc_min_depth: 9,
             pc_improving_margin: 10,
-            pc_see_thr: 0,
 
             corrhist_material: 32,
             corrhist_pawn: 32,
