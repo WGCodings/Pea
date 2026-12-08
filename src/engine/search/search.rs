@@ -799,7 +799,7 @@ pub fn quiescence(
 
         let see = see(pos, mv) as i32;
 
-        if see <0 && Some(mv) != tt_move {
+        if see <0 {
             continue;
         }
         
@@ -826,7 +826,9 @@ pub fn quiescence(
         unmake_move_nnue(pos, ctx.network, &mut ctx.nnue);
 
         if score >= beta {
-            tt_store(hash, ctx, 0, score, raw_eval,Bound::Lower,Some(mv),ply);
+            if !(*ctx.stop).load(Ordering::Relaxed) {
+                tt_store(hash, ctx, 0, score, raw_eval, Bound::Lower, Some(mv), ply);
+            }
             return beta;
         }
 
