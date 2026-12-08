@@ -205,7 +205,7 @@ pub fn negamax(
         raw_eval + corr
     };
 
-    ctx.stack.evals[ply] = static_eval;
+    ctx.stack.evals[ply] = if in_check { NO_EVAL } else { static_eval };
 
     // Safety
     if ply > 63{
@@ -216,7 +216,7 @@ pub fn negamax(
 
 
     let do_pruning = minors_or_majors(pos).count() >0 && !is_excluded;
-    let improving = ctx.is_improving(ply);
+    let improving = ctx.is_improving(ply, in_check);
 
     let mut can_futility_prune = false;
 
