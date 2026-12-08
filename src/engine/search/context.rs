@@ -9,7 +9,7 @@ use crate::engine::params::Params;
 use crate::engine::search::ordering::MoveOrdering;
 use crate::engine::search::search::SearchStats;
 use crate::engine::tt::TranspositionTable;
-use crate::engine::types::{MAX_PLY, NO_EVAL};
+use crate::engine::types::{MAX_PLY};
 use crate::nnue::network::{calculate_index, get_bucket, role_index, update_into, Accumulator, Network};
 
 // Keep track of move, eval and nr of double ext per ply.
@@ -137,18 +137,13 @@ impl<'a> SearchContext<'a> {
     // =====================================================================================================================//
 
     #[inline(always)]
-    pub fn is_improving(&self, ply: usize, in_check: bool) -> bool {
-        if in_check {
-            false
-        } else if ply >= 2 && self.stack.evals[ply - 2] != NO_EVAL {
-            self.stack.evals[ply] > self.stack.evals[ply - 2]
-        } else if ply >= 4 && self.stack.evals[ply - 4] != NO_EVAL {
-            self.stack.evals[ply] > self.stack.evals[ply - 4]
-        } else {
-            false
+    pub fn is_improving(&self, ply: usize, in_check : bool) -> bool {
+        if ply < 2 || in_check {
+            return false;
         }
-    }
 
+        self.stack.evals[ply] > self.stack.evals[ply - 2]
+    }
     // Update root move nr of nodes spent
     #[inline(always)]
     pub fn update_root_move_nodes(&mut self,is_root : bool, mv : &Move, nodes_pm : u64){
