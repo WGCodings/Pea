@@ -145,7 +145,7 @@ impl<'a> SearchContext<'a> {
         } else if ply >= 4 && self.stack.evals[ply] > self.stack.evals[ply - 4] {
             true
         } else {
-            false
+            true
         }
     }
 
