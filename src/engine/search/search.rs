@@ -455,17 +455,6 @@ pub fn negamax(
         let is_capture = mv.is_capture();
         let is_quiet = !is_capture && !mv.is_promotion() ;
 
-        // TODO TEST IF PROMOTIONS ARE BEST ADDED TO QUIETS OR TACTICALS
-        // Punish bad quiets and tacticals
-        if is_quiet {
-            // penalize quiets that fail low
-            quiets_searched.push(mv);
-        }
-        // malus for captures that did not fail high
-        if !is_quiet {
-            tacticals_searched.push(mv);
-        }
-
         // =====================================================================================================================//
         // FUTILITY PRUNING PART 2                                                                                              //
         // =====================================================================================================================//
@@ -579,6 +568,17 @@ pub fn negamax(
                 }
                 */
             }
+        }
+
+        // TODO TEST IF PROMOTIONS ARE BEST ADDED TO QUIETS OR TACTICALS
+        // Punish bad quiets and tacticals
+        if is_quiet {
+            // penalize quiets that fail low
+            quiets_searched.push(mv);
+        }
+        // malus for captures that did not fail high
+        if !is_quiet {
+            tacticals_searched.push(mv);
         }
 
         let mut child_pos = pos.clone();
