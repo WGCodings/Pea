@@ -205,7 +205,7 @@ pub fn negamax(
         raw_eval + corr
     };
 
-    ctx.stack.evals[ply] = static_eval;
+    ctx.stack.evals[ply] = if in_check { NO_EVAL } else { static_eval };
 
     // Safety
     if ply > 63{
