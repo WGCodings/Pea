@@ -165,6 +165,7 @@ pub fn build_search_context<'a>(
         ordering,
         stats:                SearchStats::default(),
         repetition_stack:     rep_stack,
+        last_nullmove_index:  0,
         tt,
         nnue:                 nnue_state,
         network,

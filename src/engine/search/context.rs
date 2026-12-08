@@ -36,6 +36,7 @@ pub struct SearchContext<'a> {
 
     // TODO make fixed length array from it
     pub repetition_stack: Vec<u64>, // Stack of moves from previous moves played in the game, important for 3 fold repetition
+    pub last_nullmove_index: usize,
     pub tt: &'a TranspositionTable, // TT
 
     pub nnue: NNUEState, // State of NNUE i e accumulators
@@ -76,7 +77,7 @@ impl<'a> SearchContext<'a> {
         }
 
         // Avoid underflow
-        let start = len.saturating_sub(pos.halfmoves() as usize + 1);
+        let start = len.saturating_sub(pos.halfmoves() as usize + 1).max(self.last_nullmove_index);
 
         // Scan backwards skipping last position
         for &hash in self.repetition_stack[start..len-1].iter().rev() {

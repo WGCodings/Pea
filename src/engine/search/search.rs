@@ -263,10 +263,12 @@ pub fn negamax(
         let hash_child = child_pos.zobrist_hash::<Zobrist64>(EnPassantMode::Legal).0;
         ctx.increase_history(hash_child);
 
+        let last_nullmove = ctx.last_nullmove_index;
+        ctx.last_nullmove_index = ctx.repetition_stack.len() - 1;
+
         let score = -negamax(&child_pos, ctx, depth - reduction, ply + 1, -beta, -beta + 1, false, false, &mut PvTable::new());
 
-        //TODO add verification
-
+        ctx.last_nullmove_index = last_nullmove;
         ctx.decrease_history();
 
         if (*ctx.stop).load(Ordering::Relaxed){ return DRAW_SCORE;}
