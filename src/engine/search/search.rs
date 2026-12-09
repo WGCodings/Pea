@@ -252,7 +252,7 @@ pub fn negamax(
     if  do_pruning && !in_check && !is_pv && !is_mate_score(beta) {
         let score_margin = ctx.params.snmp_scaling * depth as i32;
         if eval-score_margin >= beta {
-            return eval-score_margin
+            return static_eval-score_margin
         }
     }
 
@@ -262,7 +262,7 @@ pub fn negamax(
     let nmp_margin : i32 = -ctx.params.nmp_margin + ctx.params.nmp_scaling * depth as i32 + ctx.params.nmp_improving_scaling * improving as i32 ;
 
     if  do_pruning && !in_check && !is_pv &&
-        eval + nmp_margin >= beta &&
+        static_eval + nmp_margin >= beta &&
         do_null && !is_root && cut_node &&
         ply >= ctx.nmp_min_ply &&
         depth >=ctx.params.nmp_min_depth as usize {
@@ -317,7 +317,7 @@ pub fn negamax(
     // =====================================================================================================================//
     if  do_pruning && !in_check && !is_pv
         && depth <= ctx.params.raz_max_depth as usize
-        && eval + ctx.params.raz_thr *(depth as i32)  + improving as i32 * ctx.params.raz_improving_margin < alpha
+        && static_eval + ctx.params.raz_thr *(depth as i32)  + improving as i32 * ctx.params.raz_improving_margin < alpha
     {
         let razor_score = quiescence(pos,ctx,alpha,beta,ply);
         if razor_score <= alpha{
@@ -330,7 +330,7 @@ pub fn negamax(
     // =====================================================================================================================//
     if  depth <= ctx.params.fp_max_depth as usize && !is_pv && !in_check && !is_mate_score(alpha) && !is_mate_score(beta) && !is_excluded{
         let margin = ctx.params.fp_base+ depth as i32 * ctx.params.fp_scaling + ctx.params.fp_improving_margin * improving as i32;
-        can_futility_prune = eval+margin <= alpha;
+        can_futility_prune = static_eval+margin <= alpha;
     }
 
     let moves = pos.legal_moves();
