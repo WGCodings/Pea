@@ -208,6 +208,22 @@ pub fn negamax(
 
     ctx.stack.evals[ply] = static_eval;
 
+    let mut eval = static_eval;
+    if !in_check && !is_excluded {
+        if let Some(e) = tt_entry.as_ref() {
+            let tt_score = score_from_tt(e.score, ply);
+            let usable = match e.bound {
+                Bound::Exact => true,
+                Bound::Lower => tt_score > static_eval,
+                Bound::Upper => tt_score < static_eval,
+                Bound::None  => false,
+            };
+            if usable && !is_mate_score(tt_score) {
+                eval = tt_score;
+            }
+        }
+    }
+
     // Safety
     if ply > 63{
         return if in_check { 0 } else { static_eval };
@@ -226,8 +242,8 @@ pub fn negamax(
     // REVERSE FUTILITY PRUNING                                                                                             //
     // =====================================================================================================================//
     let futility = (ctx.params.rfp_scaling as usize* depth) as i32 + ctx.params.rfp_improving_scaling * !improving as i32;
-    if do_pruning && !is_pv && !in_check && depth <= ctx.params.rfp_max_depth as usize && !is_root && static_eval - futility   >=beta {
-        return (static_eval + beta)/2;
+    if do_pruning && !is_pv && !in_check && depth <= ctx.params.rfp_max_depth as usize && !is_root && eval - futility >= beta {
+        return (eval + beta)/2;
     }
 
     // =====================================================================================================================//
@@ -235,8 +251,8 @@ pub fn negamax(
     // =====================================================================================================================//
     if  do_pruning && !in_check && !is_pv && !is_mate_score(beta) {
         let score_margin = ctx.params.snmp_scaling * depth as i32;
-        if static_eval-score_margin >= beta {
-            return static_eval-score_margin
+        if eval-score_margin >= beta {
+            return eval-score_margin
         }
     }
 
@@ -246,7 +262,7 @@ pub fn negamax(
     let nmp_margin : i32 = -ctx.params.nmp_margin + ctx.params.nmp_scaling * depth as i32 + ctx.params.nmp_improving_scaling * improving as i32 ;
 
     if  do_pruning && !in_check && !is_pv &&
-        static_eval + nmp_margin >= beta &&
+        eval + nmp_margin >= beta &&
         do_null && !is_root && cut_node &&
         ply >= ctx.nmp_min_ply &&
         depth >=ctx.params.nmp_min_depth as usize {
@@ -301,7 +317,7 @@ pub fn negamax(
     // =====================================================================================================================//
     if  do_pruning && !in_check && !is_pv
         && depth <= ctx.params.raz_max_depth as usize
-        && static_eval + ctx.params.raz_thr *(depth as i32)  + improving as i32 * ctx.params.raz_improving_margin < alpha
+        && eval + ctx.params.raz_thr *(depth as i32)  + improving as i32 * ctx.params.raz_improving_margin < alpha
     {
         let razor_score = quiescence(pos,ctx,alpha,beta,ply);
         if razor_score <= alpha{
@@ -314,7 +330,7 @@ pub fn negamax(
     // =====================================================================================================================//
     if  depth <= ctx.params.fp_max_depth as usize && !is_pv && !in_check && !is_mate_score(alpha) && !is_mate_score(beta) && !is_excluded{
         let margin = ctx.params.fp_base+ depth as i32 * ctx.params.fp_scaling + ctx.params.fp_improving_margin * improving as i32;
-        can_futility_prune = static_eval+margin <= alpha;
+        can_futility_prune = eval+margin <= alpha;
     }
 
     let moves = pos.legal_moves();
