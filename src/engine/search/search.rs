@@ -156,7 +156,7 @@ pub fn negamax(
         }
 
         if in_check{
-            depth += 1;
+            depth += 0;
         }
     }
 
