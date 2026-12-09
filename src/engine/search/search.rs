@@ -187,8 +187,9 @@ pub fn negamax(
             return score;
         }
     }
-
-    let raw_eval = if is_excluded {
+    let raw_eval = if in_check {
+        NO_EVAL
+    } else if is_excluded {
         ctx.stack.evals[ply]
     } else if let Some(e) = tt_entry.as_ref().filter(|e| e.eval != NO_EVAL) {
         e.eval
@@ -198,7 +199,7 @@ pub fn negamax(
         eval
     };
 
-    let static_eval = if is_excluded {
+    let static_eval = if is_excluded || in_check {
         raw_eval
     } else {
         corr = ctx.corrhist.correct_evaluation(pos, &ctx.stack.moves, ply);
@@ -209,14 +210,14 @@ pub fn negamax(
 
     // Safety
     if ply > 63{
-        return static_eval;
+        return if in_check { 0 } else { static_eval };
     }
 
     ctx.clear_killers_at(ply+1);
 
 
     let do_pruning = minors_or_majors(pos).count() >0 && !is_excluded;
-    let improving = ctx.is_improving(ply);
+    let improving = ctx.is_improving(ply, in_check);
 
     let mut can_futility_prune = false;
 
