@@ -10,7 +10,7 @@ use crate::engine::search::ordering::{MovePicker};
 use crate::engine::search::pv::PvTable;
 use crate::engine::search::see::see;
 use crate::engine::time_manager::{TimeBudget, TimeManager};
-use crate::engine::tt::{ encode_move, score_from_tt, tt_store, validate_move, Bound};
+use crate::engine::tt::{encode_move, score_from_tt, tt_store, validate_move, Bound, TTEntry};
 use crate::engine::types::{DRAW_SCORE, MATE_SCORE, MAX_INF, MAX_PLY, MIN_INF, NO_EVAL};
 use crate::engine::utility::{print_search_info};
 use crate::uci::state::UciState;
@@ -208,21 +208,7 @@ pub fn negamax(
 
     ctx.stack.evals[ply] = static_eval;
 
-    let mut eval = static_eval;
-    if !in_check && !is_excluded {
-        if let Some(e) = tt_entry.as_ref() {
-            let tt_score = score_from_tt(e.score, ply);
-            let usable = match e.bound {
-                Bound::Exact => true,
-                Bound::Lower => tt_score > static_eval,
-                Bound::Upper => tt_score < static_eval,
-                Bound::None  => false,
-            };
-            if usable && !is_mate_score(tt_score) {
-                eval = tt_score;
-            }
-        }
-    }
+    let eval = if !in_check && !is_excluded { correct_static_eval_with_tt(ply, tt_entry.as_ref(), static_eval)} else {static_eval};
 
     // Safety
     if ply > 63{
@@ -794,21 +780,7 @@ pub fn quiescence(
         raw_eval + ctx.corrhist.correct_evaluation(pos,&ctx.stack.moves,ply)
     };
 
-    let mut eval = static_eval;
-    if !in_check {
-        if let Some(e) = tt_entry.as_ref() {
-            let tt_score = score_from_tt(e.score, ply);
-            let usable = match e.bound {
-                Bound::Exact => true,
-                Bound::Lower => tt_score > eval,
-                Bound::Upper => tt_score < eval,
-                Bound::None  => false,
-            };
-            if usable && !is_mate_score(tt_score) {
-                eval = tt_score;
-            }
-        }
-    }
+    let eval = if !in_check { correct_static_eval_with_tt(ply, tt_entry.as_ref(), static_eval)} else {static_eval};
 
    if eval >= beta {
         return eval;
@@ -938,7 +910,7 @@ fn is_mate_score(score : i32) -> bool {
 }
 
 #[inline(always)]
-pub fn threats(pos: &Chess) -> Bitboard {
+fn threats(pos: &Chess) -> Bitboard {
     let board = pos.board();
     let occupied = board.occupied();
     let mut threats = Bitboard::EMPTY;
@@ -947,4 +919,22 @@ pub fn threats(pos: &Chess) -> Bitboard {
         threats |= attacks::attacks(sq, piece, occupied);
     }
     threats
+}
+
+// Helper function to replace the static eval with the score from the tt if bounds allow it
+#[inline(always)]
+fn correct_static_eval_with_tt(ply : usize, tt_entry: Option<&TTEntry>, static_eval : i32) -> i32{
+    if let Some(e) = tt_entry {
+        let tt_score = score_from_tt(e.score, ply);
+        let usable = match e.bound {
+            Bound::Exact => true,
+            Bound::Lower => tt_score > static_eval,
+            Bound::Upper => tt_score < static_eval,
+            Bound::None  => false,
+        };
+        if usable && !is_mate_score(tt_score) {
+            return tt_score;
+        }
+    }
+    static_eval
 }
