@@ -251,8 +251,8 @@ pub fn negamax(
     // =====================================================================================================================//
     if  do_pruning && !in_check && !is_pv && !is_mate_score(beta) {
         let score_margin = ctx.params.snmp_scaling * depth as i32;
-        if eval-score_margin >= beta {
-            return eval-score_margin
+        if eval - score_margin >= beta {
+            return eval - score_margin
         }
     }
 
