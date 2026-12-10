@@ -208,6 +208,22 @@ pub fn negamax(
 
     ctx.stack.evals[ply] = static_eval;
 
+    let mut eval = static_eval;
+    if !in_check && !is_excluded {
+        if let Some(e) = tt_entry.as_ref() {
+            let tt_score = score_from_tt(e.score, ply);
+            let usable = match e.bound {
+                Bound::Exact => true,
+                Bound::Lower => tt_score > static_eval,
+                Bound::Upper => tt_score < static_eval,
+                Bound::None  => false,
+            };
+            if usable && !is_mate_score(tt_score) {
+                eval = tt_score;
+            }
+        }
+    }
+
     // Safety
     if ply > 63{
         return if in_check { 0 } else { static_eval };
@@ -226,8 +242,8 @@ pub fn negamax(
     // REVERSE FUTILITY PRUNING                                                                                             //
     // =====================================================================================================================//
     let futility = (ctx.params.rfp_scaling as usize* depth) as i32 + ctx.params.rfp_improving_scaling * !improving as i32;
-    if do_pruning && !is_pv && !in_check && depth <= ctx.params.rfp_max_depth as usize && !is_root && static_eval - futility   >=beta {
-        return (static_eval + beta)/2;
+    if do_pruning && !is_pv && !in_check && depth <= ctx.params.rfp_max_depth as usize && !is_root && eval - futility >= beta {
+        return (eval + beta)/2;
     }
 
     // =====================================================================================================================//
