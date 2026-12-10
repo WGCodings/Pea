@@ -811,7 +811,7 @@ pub fn quiescence(
     }
 
    if eval >= beta {
-        return static_eval;
+        return eval;
     }
 
     if eval > alpha {
