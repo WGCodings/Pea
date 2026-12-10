@@ -794,12 +794,28 @@ pub fn quiescence(
         raw_eval + ctx.corrhist.correct_evaluation(pos,&ctx.stack.moves,ply)
     };
 
-   if static_eval >= beta {
+    let mut eval = static_eval;
+    if !in_check {
+        if let Some(e) = tt_entry.as_ref() {
+            let tt_score = score_from_tt(e.score, ply);
+            let usable = match e.bound {
+                Bound::Exact => true,
+                Bound::Lower => tt_score > eval,
+                Bound::Upper => tt_score < eval,
+                Bound::None  => false,
+            };
+            if usable && !is_mate_score(tt_score) {
+                eval = tt_score;
+            }
+        }
+    }
+
+   if eval >= beta {
         return static_eval;
     }
 
-    if static_eval > alpha {
-        alpha = static_eval;
+    if eval > alpha {
+        alpha = eval;
     }
 
     let mut node_type = Bound::Upper;
