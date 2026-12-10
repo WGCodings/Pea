@@ -366,7 +366,7 @@ pub fn negamax(
             .clamp(0,depth-1);
 
         let mut captures = pos.capture_moves();
-        ctx.ordering.order_captures(pos, &mut captures, tt_move.as_ref());
+        ctx.ordering.order_captures(pos, &mut captures, tt_move.as_ref(), &ctx.history.noisy);
 
         for mv in captures {
 
@@ -698,6 +698,7 @@ pub fn negamax(
 
                 ctx.history.continuation.update(ply, &mv, bonus, malus, &quiets_searched, &ctx.stack.moves); // Update continuation history, bonus for move, malus for quiets searched
 
+                ctx.history.noisy.update(pos,&mv,0,malus,&tacticals_searched);
             }else {
                 ctx.history.noisy.update(pos,&mv,bonus,malus,&tacticals_searched);
             }
@@ -798,7 +799,7 @@ pub fn quiescence(
     let mut moves = pos.capture_moves();
 
     let tt_move = tt_entry.as_ref().and_then(|e| validate_move(encode_move(e.best_move), &moves));
-    ctx.ordering.order_captures(pos, &mut moves, tt_move.as_ref());
+    ctx.ordering.order_captures(pos, &mut moves, tt_move.as_ref(), &ctx.history.noisy);
 
     for mv in moves {
 
