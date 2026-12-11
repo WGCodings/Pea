@@ -143,7 +143,7 @@ impl NoisyHistoryTable {
     }
 
     #[inline(always)]
-    pub fn _get(
+    pub fn get(
         &self,
         pos : &Chess,
         mv: &Move

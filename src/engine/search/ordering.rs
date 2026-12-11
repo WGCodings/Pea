@@ -59,7 +59,7 @@ impl MoveOrdering {
             let see = see(pos, *mv);
 
             if see > 0{
-                return 800_000 + see as i32;
+                return 800_000 + see as i32 + 16 * self.mvv_lva_score(pos, mv) + ctx.history.noisy.get(pos, mv);
             }
             else if see == 0{
                 return 750_000;
@@ -115,7 +115,7 @@ impl MoveOrdering {
         moves.sort_by_cached_key(|mv| {
             if Some(mv) == tt_move { -1_000_000 }
             else {
-                -(16 * self.mvv_lva_score(pos, mv) + hist._get(pos, mv))
+                -(16 * self.mvv_lva_score(pos, mv) + hist.get(pos, mv))
             }
         });
     }
