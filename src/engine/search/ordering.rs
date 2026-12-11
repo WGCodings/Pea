@@ -112,7 +112,7 @@ impl MoveOrdering {
     // TODO ADD SEE AND CAPTURE HISTORY
     #[inline(always)]
     pub fn order_captures(&self, pos: &Chess, moves: &mut [Move], tt_move: Option<&Move>) {
-        moves.sort_by_cached_key(|mv| {
+        moves.sort_by_key(|mv| {
             if Some(mv) == tt_move { -1_000_000 }
             else {
                 -self.mvv_lva_score(pos, mv)
