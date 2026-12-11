@@ -51,7 +51,7 @@ pub struct SearchContext<'a> {
     
     pub stack : Stack,
 
-    pub root_move_nodes : [[u64; 64]; 64], // all from to moves get node count
+    pub root_move_nodes : Box<[[u64; 64]; 64]>, // all from to moves get node count
 
     pub excluded_move: [Option<Move>; MAX_PLY], // excluded moves for Singular extensions
     pub material_scaling: bool,

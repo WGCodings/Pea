@@ -3,18 +3,18 @@ use crate::engine::types::{MAX_HISTORY, MAX_PLY_CONTINUATION_HISTORY};
 
 #[derive(Clone)]
 pub struct HistoryTables {
-    pub quiet: QuietHistoryTable,
-    pub noisy: NoisyHistoryTable,
-    pub continuation: ContinuationHistoryTable,
+    pub quiet: Box<QuietHistoryTable>,
+    pub noisy: Box<NoisyHistoryTable>,
+    pub continuation: Box<ContinuationHistoryTable>,
 }
 
 impl HistoryTables {
 
     pub fn new()->Self {
         Self {
-            quiet: QuietHistoryTable::new(),
-            noisy: NoisyHistoryTable::new(),
-            continuation: ContinuationHistoryTable::new(),
+            quiet: Box::new(QuietHistoryTable::new()),
+            noisy: Box::new(NoisyHistoryTable::new()),
+            continuation: Box::new(ContinuationHistoryTable::new()),
         }
     }
 
