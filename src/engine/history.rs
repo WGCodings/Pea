@@ -5,7 +5,7 @@ use crate::engine::types::{MAX_HISTORY, MAX_PLY_CONTINUATION_HISTORY};
 pub struct HistoryTables {
     pub quiet: Box<QuietHistoryTable>,
     pub noisy: Box<NoisyHistoryTable>,
-    pub continuation: Box<ContinuationHistoryTable>,
+    pub continuation: ContinuationHistoryTable,
 }
 
 impl HistoryTables {
@@ -14,7 +14,7 @@ impl HistoryTables {
         Self {
             quiet: Box::new(QuietHistoryTable::new()),
             noisy: Box::new(NoisyHistoryTable::new()),
-            continuation: Box::new(ContinuationHistoryTable::new()),
+            continuation: ContinuationHistoryTable::new(),
         }
     }
 
