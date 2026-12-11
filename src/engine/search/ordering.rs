@@ -59,10 +59,10 @@ impl MoveOrdering {
             let see = see(pos, *mv);
 
             if see > 0{
-                return 800_000 + see as i32 + ctx.history.noisy.get(pos, mv);
+                return 800_000 + see as i32 + 16 * self.mvv_lva_score(pos, mv) + ctx.history.noisy.get(pos, mv);
             }
             else if see == 0{
-                return 750_000 + ctx.history.noisy.get(pos, mv);
+                return 750_000;
             }
             else {
                 return -5_000 + see as i32 + ctx.history.noisy.get(pos, mv);
