@@ -615,7 +615,7 @@ pub fn negamax(
             let mut reduction : i32;
             let mut red_clamped : usize = 0;
 
-            if moves_searched >=ctx.params.lmr_min_searches && depth >= ctx.params.lmr_min_depth as usize && !in_check && is_quiet{
+            if moves_searched >=ctx.params.lmr_min_searches && depth >= ctx.params.lmr_min_depth as usize && !in_check{
 
                 // Base reductionQ
                 reduction = (ctx.params.lmr_red_constant+(depth as f32).ln() * (moves_searched as f32).ln()/ctx.params.lmr_red_scaling) as i32;
@@ -646,8 +646,12 @@ pub fn negamax(
                     reduction -= 1;
                 }
 
-                let hist_red = (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
-                    + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)) / (ctx.params.lmr_history_divisor);
+                let hist_red = if is_quiet {
+                    (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
+                        + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)) / ctx.params.lmr_history_divisor
+                } else {
+                    ctx.history.noisy.get(pos, &mv, ctx.stack.threats[ply]) / 4400
+                };
 
                 reduction -= hist_red;
 
