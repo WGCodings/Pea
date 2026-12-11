@@ -366,7 +366,7 @@ pub fn negamax(
             .clamp(0,depth-1);
 
         let mut captures = pos.capture_moves();
-        ctx.ordering.order_captures(pos, &mut captures, tt_move.as_ref(), &ctx.history.noisy);
+        ctx.ordering.order_captures(pos, &mut captures, tt_move.as_ref());
 
         for mv in captures {
 
@@ -802,7 +802,7 @@ pub fn quiescence(
     let mut moves = pos.capture_moves();
 
     let tt_move = tt_entry.as_ref().and_then(|e| validate_move(encode_move(e.best_move), &moves));
-    ctx.ordering.order_captures(pos, &mut moves, tt_move.as_ref(), &ctx.history.noisy);
+    ctx.ordering.order_captures(pos, &mut moves, tt_move.as_ref());
 
     for mv in moves {
 
