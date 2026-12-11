@@ -688,6 +688,9 @@ pub fn negamax(
         if score >= beta {
             let bonus = ctx.params.cont_hist_scaling * depth as i32 - ctx.params.cont_hist_base;
             let malus = ctx.params.cont_hist_malus_scaling * depth as i32 - ctx.params.cont_hist_malus_base;
+
+            let bonus_capture = (150 * depth as i32 - 100).min(2000);
+            let malus_capture = (300 * depth as i32 - 100).min(3000);
             node_type = Bound::Lower;
 
             if !is_capture{
@@ -698,9 +701,9 @@ pub fn negamax(
 
                 ctx.history.continuation.update(ply, &mv, bonus, malus, &quiets_searched, &ctx.stack.moves); // Update continuation history, bonus for move, malus for quiets searched
 
-                ctx.history.noisy.update(pos,&mv,0,malus,&tacticals_searched);
+                ctx.history.noisy.update(pos,&mv,0,malus_capture,&tacticals_searched, ctx.stack.threats[ply]);
             }else {
-                ctx.history.noisy.update(pos,&mv,bonus,malus,&tacticals_searched);
+                ctx.history.noisy.update(pos,&mv,bonus_capture,malus_capture,&tacticals_searched,ctx.stack.threats[ply]);
             }
             break;
         }
@@ -911,7 +914,7 @@ fn is_mate_score(score : i32) -> bool {
 }
 
 #[inline(always)]
-fn threats(pos: &Chess) -> Bitboard {
+pub fn threats(pos: &Chess) -> Bitboard {
     let board = pos.board();
     let occupied = board.occupied();
     let mut threats = Bitboard::EMPTY;

@@ -4,6 +4,7 @@ use crate::engine::search::see::see;
 use crate::engine::types::MAX_PLY_CONTINUATION_HISTORY;
 use arrayvec::ArrayVec;
 use crate::engine::history::NoisyHistoryTable;
+use crate::engine::search::search::threats;
 
 #[derive(Clone)]
 pub struct MoveOrdering {
@@ -57,15 +58,16 @@ impl MoveOrdering {
         // TODO ADD CAPTURE HISTORY
         if mv.is_capture() {
             let see = see(pos, *mv);
+            let hist = ctx.history.noisy.get(pos, mv, ctx.stack.threats[ply]);
 
             if see > 0{
-                return 800_000 + see as i32 + 16 * self.mvv_lva_score(pos, mv) + ctx.history.noisy.get(pos, mv);
+                return 800_000 + see as i32 + 16 * self.mvv_lva_score(pos, mv) + hist ;
             }
             else if see == 0{
-                return 750_000;
+                return 750_000 + hist;
             }
             else {
-                return -5_000 + see as i32 + ctx.history.noisy.get(pos, mv);
+                return -5_000 + see as i32 + hist;
             }
 
         }
@@ -112,10 +114,11 @@ impl MoveOrdering {
     // TODO ADD SEE AND CAPTURE HISTORY
     #[inline(always)]
     pub fn order_captures(&self, pos: &Chess, moves: &mut [Move], tt_move: Option<&Move>, hist: &NoisyHistoryTable) {
+        let threats = threats(pos);
         moves.sort_by_cached_key(|mv| {
             if Some(mv) == tt_move { -1_000_000 }
             else {
-                -(16 * self.mvv_lva_score(pos, mv) + hist.get(pos, mv))
+                -(16 * self.mvv_lva_score(pos, mv) + hist.get(pos, mv, threats))
             }
         });
     }
