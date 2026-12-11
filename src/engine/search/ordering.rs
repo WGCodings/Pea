@@ -3,6 +3,7 @@ use crate::engine::search::context::SearchContext;
 use crate::engine::search::see::see;
 use crate::engine::types::MAX_PLY_CONTINUATION_HISTORY;
 use arrayvec::ArrayVec;
+
 #[derive(Clone)]
 pub struct MoveOrdering {
     mvv_lva: [[i32; 6]; 6],
@@ -55,15 +56,16 @@ impl MoveOrdering {
         // TODO ADD CAPTURE HISTORY
         if mv.is_capture() {
             let see = see(pos, *mv);
+            let hist = ctx.history.noisy.get(pos, mv, ctx.stack.threats[ply]);
 
             if see > 0{
-                return 800_000 + see as i32;
+                return 800_000 + see as i32 + 16 * self.mvv_lva_score(pos, mv) + hist ;
             }
             else if see == 0{
-                return 750_000;
+                return 750_000 + hist;
             }
             else {
-                return -5_000 + see as i32;
+                return -5_000 + see as i32 + hist;
             }
 
         }
@@ -112,7 +114,9 @@ impl MoveOrdering {
     pub fn order_captures(&self, pos: &Chess, moves: &mut [Move], tt_move: Option<&Move>) {
         moves.sort_by_key(|mv| {
             if Some(mv) == tt_move { -1_000_000 }
-            else { -self.mvv_lva_score(pos, mv) }
+            else {
+                -self.mvv_lva_score(pos, mv)
+            }
         });
     }
     #[inline(always)]
