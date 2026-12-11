@@ -617,9 +617,15 @@ pub fn negamax(
 
             if moves_searched >=ctx.params.lmr_min_searches && depth >= ctx.params.lmr_min_depth as usize && !in_check{
 
-                // Base reductionQ
-                reduction = (ctx.params.lmr_red_constant+(depth as f32).ln() * (moves_searched as f32).ln()/ctx.params.lmr_red_scaling) as i32;
+                let (base, scaling) = if is_quiet {
+                    (ctx.params.lmr_red_constant, ctx.params.lmr_red_scaling)
+                } else {
+                    (0.0, 2.7)
+                };
 
+                // Base reductionQ
+                reduction = (base + (depth as f32).ln() * (moves_searched as f32).ln() / scaling) as i32;
+                
                 // TODO decrease if passed pawn push
 
                 if let Some(ttm) = tt_move {
