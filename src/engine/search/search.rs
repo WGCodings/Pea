@@ -615,11 +615,17 @@ pub fn negamax(
             let mut reduction : i32;
             let mut red_clamped : usize = 0;
 
-            if moves_searched >=ctx.params.lmr_min_searches && depth >= ctx.params.lmr_min_depth as usize && !in_check && is_quiet{
+            if moves_searched >=ctx.params.lmr_min_searches && depth >= ctx.params.lmr_min_depth as usize && !in_check{
+
+                let (base, scaling) = if is_quiet {
+                    (ctx.params.lmr_red_constant, ctx.params.lmr_red_scaling)
+                } else {
+                    (ctx.params.lmr_red_constant_noisy, ctx.params.lmr_red_scaling_noisy)
+                };
 
                 // Base reductionQ
-                reduction = (ctx.params.lmr_red_constant+(depth as f32).ln() * (moves_searched as f32).ln()/ctx.params.lmr_red_scaling) as i32;
-
+                reduction = (base + (depth as f32).ln() * (moves_searched as f32).ln() / scaling) as i32;
+                
                 // TODO decrease if passed pawn push
 
                 if let Some(ttm) = tt_move {
@@ -646,8 +652,12 @@ pub fn negamax(
                     reduction -= 1;
                 }
 
-                let hist_red = (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
-                    + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)) / (ctx.params.lmr_history_divisor);
+                let hist_red = if is_quiet {
+                    (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
+                        + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)) / ctx.params.lmr_history_divisor
+                } else {
+                    ctx.history.noisy.get(pos, &mv, ctx.stack.threats[ply]) / ctx.params.lmr_history_divisor_noisy
+                };
 
                 reduction -= hist_red;
 
@@ -689,8 +699,8 @@ pub fn negamax(
             let bonus = ctx.params.cont_hist_scaling * depth as i32 - ctx.params.cont_hist_base;
             let malus = ctx.params.cont_hist_malus_scaling * depth as i32 - ctx.params.cont_hist_malus_base;
 
-            let bonus_capture = (150 * depth as i32 - 100).min(2000);
-            let malus_capture = (300 * depth as i32 - 100).min(3000);
+            let bonus_capture = (ctx.params.cont_hist_scaling_noisy * depth as i32 - ctx.params.cont_hist_base_noisy).min(2000);
+            let malus_capture = (ctx.params.cont_hist_malus_scaling_noisy * depth as i32 - ctx.params.cont_hist_malus_base_noisy).min(3000);
             node_type = Bound::Lower;
 
             if !is_capture{
