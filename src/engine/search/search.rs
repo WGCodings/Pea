@@ -258,7 +258,7 @@ pub fn negamax(
 
         let mut reduction = (ctx.params.nmp_base_reduction as usize + depth/ctx.params.nmp_reduction_scaling as usize) + eval_red;
 
-        //reduction += 2*improving as usize;
+        reduction += improving as usize;
 
         reduction = reduction.clamp(1,depth);
 
