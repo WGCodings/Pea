@@ -254,10 +254,11 @@ pub fn negamax(
         depth >=ctx.params.nmp_min_depth as usize {
 
         // TODO add term (static_eval-beta)/divisor to reduction formula
+        let eval_red = ((static_eval - beta) / 200).clamp(0, 3) as usize;
 
-        let mut reduction = (ctx.params.nmp_base_reduction as usize + depth/ctx.params.nmp_reduction_scaling as usize).min(depth);
+        let mut reduction = (ctx.params.nmp_base_reduction as usize + depth/ctx.params.nmp_reduction_scaling as usize) + eval_red;
 
-        reduction += 2*improving as usize;
+        //reduction += 2*improving as usize;
 
         reduction = reduction.clamp(1,depth);
 
