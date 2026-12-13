@@ -318,6 +318,7 @@ impl UciHandler {
             "lmp_lin_scaling"        => { if let Ok(x) = value.parse::<i32>() { params.lmp_lin_scaling = x; } }
             "lmp_quad_scaling"       => { if let Ok(x) = value.parse::<i32>() { params.lmp_quad_scaling = x; } }
             "lmp_max_depth"          => { if let Ok(x) = value.parse::<i32>() { params.lmp_max_depth = x; } }
+            "lmp_improving_perc"          => { if let Ok(x) = value.parse::<i32>() { params.lmp_improving_perc = x; } }
             "cont_hist_scaling"      => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_scaling = x; } }
             "cont_hist_base"         => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_base = x; } }
             "cont_hist_malus_scaling"=> { if let Ok(x) = value.parse::<i32>() { params.cont_hist_malus_scaling = x; } }
@@ -411,6 +412,7 @@ fn _print_spsa_options(params: &Params) {
     println!("option name lmp_lin_scaling type spin default {} min 0 max 10", params.lmp_lin_scaling);
     println!("option name lmp_quad_scaling type spin default {} min 0 max 10", params.lmp_quad_scaling);
     println!("option name lmp_max_depth type spin default {} min 0 max 15", params.lmp_max_depth);
+    println!("option name lmp_improving_perc type spin default {} min 0 max 1000", params.lmp_improving_perc);
     println!("option name cont_hist_scaling type spin default {} min 200 max 1000", params.cont_hist_scaling);
     println!("option name cont_hist_base type spin default {} min 100 max 300", params.cont_hist_base);
     println!("option name cont_hist_malus_scaling type spin default {} min 200 max 1000", params.cont_hist_malus_scaling);

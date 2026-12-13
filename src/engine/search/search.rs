@@ -497,7 +497,7 @@ pub fn negamax(
             + depth as i32 * ctx.params.lmp_lin_scaling
             + depth as i32 * depth as i32 * ctx.params.lmp_quad_scaling;
         if !improving {
-            lmp_moves = lmp_moves * 60 / 100;
+            lmp_moves = lmp_moves * ctx.params.lmp_improving_perc / 1000;
         }
         if depth <= ctx.params.lmp_max_depth as usize
             && !is_pv
