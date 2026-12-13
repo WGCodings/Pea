@@ -293,7 +293,9 @@ pub fn negamax(
             if v_score >= beta {
                 return beta;
             }
-
+        }
+        if score >= beta - 60 && depth >= 2{
+            depth -=1;
         }
     }
 
