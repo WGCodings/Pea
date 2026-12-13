@@ -251,7 +251,10 @@ pub fn negamax(
         static_eval + nmp_margin >= beta &&
         do_null && !is_root && cut_node &&
         ply >= ctx.nmp_min_ply &&
-        depth >=ctx.params.nmp_min_depth as usize {
+        depth >=ctx.params.nmp_min_depth as usize &&
+        eval >= static_eval &&
+        eval >= beta &&
+        !is_mate_score(beta) {
 
         // TODO add term (static_eval-beta)/divisor to reduction formula
 
@@ -294,7 +297,7 @@ pub fn negamax(
                 return beta;
             }
         }
-        if score >= beta - 40 && depth >= 2{
+        if score >= beta - 60 && depth >= 2{
             depth -=1;
         }
     }
