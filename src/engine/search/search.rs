@@ -4,6 +4,7 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 use shakmaty::{attacks, Bitboard, Chess, EnPassantMode, Move, Position};
 use shakmaty::zobrist::{Zobrist64};
+use crate::engine::corrhist::CorrhistKeys;
 use crate::engine::eval::{evaluate};
 use crate::engine::search::context::{make_move_nnue, unmake_move_nnue, SearchContext};
 use crate::engine::search::ordering::{MovePicker};
@@ -199,10 +200,13 @@ pub fn negamax(
         eval
     };
 
+    let mut corr_keys = CorrhistKeys::default();
+
     let static_eval = if is_excluded || in_check {
         raw_eval
     } else {
-        corr = ctx.corrhist.correct_evaluation(pos, &ctx.stack.moves, ply);
+        corr_keys = CorrhistKeys::calculate_keys(&pos);
+        corr = ctx.corrhist.correct_evaluation(pos, &ctx.stack.moves, ply, &corr_keys);
         raw_eval + corr
     };
 
@@ -738,7 +742,7 @@ pub fn negamax(
     if !is_excluded && !in_check && !best_move.is_some_and(|mv| mv.is_capture() || mv.is_promotion())
         && !(node_type == Bound::Lower && best_score <= static_eval)
         && !(node_type == Bound::Upper && best_score >= static_eval) {
-        ctx.corrhist.update_correction_history(pos, depth as i32, best_score - static_eval, &ctx.stack.moves, ply);
+        ctx.corrhist.update_correction_history(pos, depth as i32, best_score - static_eval, &ctx.stack.moves, ply, &corr_keys);
     }
 
 
@@ -798,7 +802,7 @@ pub fn quiescence(
     let static_eval = if in_check{
         -MATE_SCORE + ply as i32
     } else{
-        raw_eval + ctx.corrhist.correct_evaluation(pos,&ctx.stack.moves,ply)
+        raw_eval + ctx.corrhist.correct_evaluation(pos,&ctx.stack.moves,ply, &CorrhistKeys::calculate_keys(pos))
     };
 
     let eval = if !in_check { correct_static_eval_with_tt(ply, tt_entry.as_ref(), static_eval)} else {static_eval};
