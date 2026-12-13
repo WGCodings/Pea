@@ -297,9 +297,6 @@ pub fn negamax(
                 return beta;
             }
         }
-        if score >= beta - 60 && depth >= 2{
-            depth -=1;
-        }
     }
 
 
