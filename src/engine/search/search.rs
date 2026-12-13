@@ -493,7 +493,12 @@ pub fn negamax(
         // LATE MOVE PRUNING                                                                                                    //
         // =====================================================================================================================//
         // TODO add history to tune threshold
-        let lmp_moves= ctx.params.lmp_base +depth as i32 * ctx.params.lmp_lin_scaling + depth as i32 * depth as i32 * ctx.params.lmp_quad_scaling;
+        let mut lmp_moves= ctx.params.lmp_base
+            + depth as i32 * ctx.params.lmp_lin_scaling
+            + depth as i32 * depth as i32 * ctx.params.lmp_quad_scaling;
+        if !improving {
+            lmp_moves = lmp_moves * ctx.params.lmp_improving_perc / 1000;
+        }
         if depth <= ctx.params.lmp_max_depth as usize
             && !is_pv
             && !in_check

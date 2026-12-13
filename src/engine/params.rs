@@ -94,7 +94,8 @@ pub struct Params {
     pub cont_hist_scaling_noisy: i32,
     pub cont_hist_malus_scaling_noisy: i32,
     pub cont_hist_base_noisy: i32,
-    pub cont_hist_malus_base_noisy: i32
+    pub cont_hist_malus_base_noisy: i32,
+    pub lmp_improving_perc: i32
 }
 
 impl Params {
@@ -148,6 +149,7 @@ impl Params {
             lmp_lin_scaling: 3,
             lmp_quad_scaling: 0,
             lmp_max_depth: 5,
+            lmp_improving_perc: 600,
             // N-PLY CONTINUATION HISTORY
             cont_hist_scaling: 377,
             cont_hist_base: 152,
@@ -194,6 +196,7 @@ impl Params {
             tm_score_drop_scale: 200,
             tm_score_drop_thr: 30,
 
+            
         }
     }
 }
