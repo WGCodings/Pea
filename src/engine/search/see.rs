@@ -23,8 +23,6 @@ pub fn see(pos: &Chess, mv: Move) -> i16 {
     let from = mv.from().unwrap();
     let mut occupied = board.occupied();
 
-    let is_quiet = !mv.is_capture() && !mv.is_promotion();
-
     // Handle en passant
     if mv.is_en_passant() {
         let ep_sq = Square::from_coords(to.file(), from.rank());
@@ -93,13 +91,7 @@ pub fn see(pos: &Chess, mv: Move) -> i16 {
         gain[depth - 1] = -std::cmp::max(-gain[depth - 1], gain[depth]);
         depth -= 1;
     }
-
-    // If we have a quiet move then we just calculate the see from the opponent. But then we take the gain on first index and reverse sign
-    if is_quiet {
-        -gain[1]
-    } else {
-        gain[0]
-    }
+    gain[0]
 }
 
 // =====================================================================================================================//
