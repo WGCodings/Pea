@@ -344,34 +344,51 @@ static NNZ_TABLE: NnzTable = {
 
 use std::sync::LazyLock;
 
-// Must match bullet's value.rs for this net, and eval_scale (only used when b < 1).
 const T_B: f64 = 1.0;
 const T_C: f64 = 350.0;
 const T_K: f64 = 150.0;
 const T_SCALE: f64 = 400.0;
 const MAP_RANGE: usize = 4096; // table covers raw = out*400 in [-4096, 4096]
 
-fn sig(x: f64) -> f64 { 1.0 / (1.0 + (-x).exp()) }
+fn det_exp(x: f64) -> f64 {
+    if x > 700.0 { return f64::INFINITY; }
+    if x < -700.0 { return 0.0; }
+    const LN2: f64 = 0.693_147_180_559_945_3;
+    // x = n*ln2 + r, |r| <= ln2/2
+    let n = (x / LN2 + if x >= 0.0 { 0.5 } else { -0.5 }) as i64;
+    let r = x - n as f64 * LN2;
+    // e^r by Taylor series (|r| < 0.35: 16 terms is far below f64 precision)
+    let mut term = 1.0;
+    let mut sum = 1.0;
+    for i in 1..=16 {
+        term = term * r / i as f64;
+        sum += term;
+    }
+    // multiply by 2^n, built exactly from its bits
+    sum * f64::from_bits(((n + 1023) as u64) << 52)
+}
+
+fn sig(x: f64) -> f64 { 1.0 / (1.0 + det_exp(-x)) }
 fn target(x: f64) -> f64 {
     (1.0 - T_B) * sig(x / T_SCALE) + T_B / 2.0 * (sig((x - T_C) / T_K) + sig((x + T_C) / T_K))
 }
 
-/// table[i] = cp such that target(cp) = σ((i - RANGE) / 400)
 static EVAL_MAP: LazyLock<Vec<f32>> = LazyLock::new(|| {
-    (0..=2 * MAP_RANGE)
-        .map(|i| {
-            let y = sig((i as f64 - MAP_RANGE as f64) / 400.0);
-            let (mut lo, mut hi) = (-20000.0, 20000.0);
-            for _ in 0..60 {
-                let m = 0.5 * (lo + hi);
-                if target(m) < y { lo = m } else { hi = m }
-            }
-            (0.5 * (lo + hi)) as f32
-        })
-        .collect()
+    let mut t = vec![0.0f32; 2 * MAP_RANGE + 1];
+    for j in 1..=MAP_RANGE {
+        let y = sig(j as f64 / 400.0);
+        let (mut lo, mut hi) = (0.0, 20000.0);
+        for _ in 0..60 {
+            let m = 0.5 * (lo + hi);
+            if target(m) < y { lo = m } else { hi = m }
+        }
+        let v = (0.5 * (lo + hi)) as f32;
+        t[MAP_RANGE + j] = v;
+        t[MAP_RANGE - j] = -v;
+    }
+    t
 });
 
-/// raw = net output * 400 (what you returned as the eval before) -> eval in training cp
 #[inline]
 pub fn map_eval(raw: f32) -> f32 {
     let t = &*EVAL_MAP;
