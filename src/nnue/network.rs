@@ -3,7 +3,7 @@ pub const L2_SIZE: usize = 16;
 pub const L3_SIZE: usize = 32;
 pub const NUM_OUTPUT_BUCKETS: usize = 8;
 pub const NUM_INPUT_BUCKETS: usize = 4;
-const SCALE: f32 = 230.0;
+const SCALE: f32 = 400.0;
 const QA: i16 = 255;
 const Q1: i32 = 64;
 pub const FT_SHIFT: u32 = 9;
@@ -132,7 +132,9 @@ impl Network {
         }
         let out = self.l3_bias[bucket] + partial.iter().sum::<f32>();
 
-        out * SCALE
+        let raw = out * SCALE;
+
+        map_eval(raw)
     }
 }
 
@@ -339,3 +341,49 @@ static NNZ_TABLE: NnzTable = {
     }
     NnzTable(table)
 };
+
+use std::sync::LazyLock;
+
+// Must match bullet's value.rs for this net, and eval_scale (only used when b < 1).
+const T_B: f64 = 1.0;
+const T_C: f64 = 350.0;
+const T_K: f64 = 150.0;
+const T_SCALE: f64 = 400.0;
+const MAP_RANGE: usize = 4096; // table covers raw = out*400 in [-4096, 4096]
+
+fn sig(x: f64) -> f64 { 1.0 / (1.0 + (-x).exp()) }
+fn target(x: f64) -> f64 {
+    (1.0 - T_B) * sig(x / T_SCALE) + T_B / 2.0 * (sig((x - T_C) / T_K) + sig((x + T_C) / T_K))
+}
+
+/// table[i] = cp such that target(cp) = σ((i - RANGE) / 400)
+static EVAL_MAP: LazyLock<Vec<f32>> = LazyLock::new(|| {
+    (0..=2 * MAP_RANGE)
+        .map(|i| {
+            let y = sig((i as f64 - MAP_RANGE as f64) / 400.0);
+            let (mut lo, mut hi) = (-20000.0, 20000.0);
+            for _ in 0..60 {
+                let m = 0.5 * (lo + hi);
+                if target(m) < y { lo = m } else { hi = m }
+            }
+            (0.5 * (lo + hi)) as f32
+        })
+        .collect()
+});
+
+/// raw = net output * 400 (what you returned as the eval before) -> eval in training cp
+#[inline]
+pub fn map_eval(raw: f32) -> f32 {
+    let t = &*EVAL_MAP;
+    let n = 2 * MAP_RANGE;
+    let pos = raw + MAP_RANGE as f32;
+    if pos <= 0.0 {
+        return t[0] + pos * (t[1] - t[0]);
+    }
+    if pos >= n as f32 {
+        return t[n] + (pos - n as f32) * (t[n] - t[n - 1]);
+    }
+    let i = pos as usize;
+    let frac = pos - i as f32;
+    t[i] + frac * (t[i + 1] - t[i])
+}
