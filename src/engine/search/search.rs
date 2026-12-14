@@ -819,7 +819,7 @@ pub fn quiescence(
 
     let mut node_type = Bound::Upper;
     let mut best_move = None;
-    //let mut moves_searched = 0;
+    let mut moves_searched = 0;
 
     // Check evasions
     let mut moves = pos.capture_moves();
@@ -838,9 +838,15 @@ pub fn quiescence(
             continue;
         }
 
+        moves_searched +=1;
+
+        let is_recapture = Some(mv.to()) == prev_move_to;
+
         // If we think this capture can not raise alpha based on stand pat + margin, skip the move
         // Only if not in check and opponents previous move was not a capture on same square, because then we are in capture sequence and scores are noisy
-        let can_futility_prune = !in_check && see <=0 && futility_margin < alpha && !is_mate_score(alpha) && Some(mv.to()) != prev_move_to;
+        let can_futility_prune = !in_check && see <=0 && futility_margin < alpha && !is_mate_score(alpha) && !is_recapture;
+
+        let can_late_move_prune = !in_check && !is_mate_score(alpha) && !is_recapture && moves_searched > 2;
 
         let incremented_z = pos.update_zobrist_hash::<Zobrist64>(Zobrist64(hash), mv, EnPassantMode::Legal);
 
@@ -848,7 +854,7 @@ pub fn quiescence(
 
         child.play_unchecked(mv);
 
-        if can_futility_prune && !child.is_check() {
+        if (can_futility_prune || can_late_move_prune) && !child.is_check() {
             continue
         }
 
