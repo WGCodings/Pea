@@ -827,7 +827,7 @@ pub fn quiescence(
     let tt_move = tt_entry.as_ref().and_then(|e| validate_move(encode_move(e.best_move), &moves));
     ctx.ordering.order_captures(pos, &mut moves, tt_move.as_ref());
 
-    let futility_margin = eval + 375;
+    let futility_margin = eval + ctx.params.qs_futility_margin;
     let prev_move_to = if ply > 0 { ctx.stack.moves[ply-1].map(|m| m.to())} else { None };
 
     for mv in moves {

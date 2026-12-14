@@ -95,7 +95,8 @@ pub struct Params {
     pub cont_hist_malus_scaling_noisy: i32,
     pub cont_hist_base_noisy: i32,
     pub cont_hist_malus_base_noisy: i32,
-    pub lmp_improving_perc: i32
+    pub lmp_improving_perc: i32,
+    pub qs_futility_margin: i32
 }
 
 impl Params {
@@ -196,7 +197,7 @@ impl Params {
             tm_score_drop_scale: 200,
             tm_score_drop_thr: 30,
 
-            
+            qs_futility_margin: 375,
         }
     }
 }

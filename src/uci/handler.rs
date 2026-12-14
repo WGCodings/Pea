@@ -310,6 +310,7 @@ impl UciHandler {
             "fp_scaling"             => { if let Ok(x) = value.parse::<i32>() { params.fp_scaling = x; } }
             "fp_max_depth"           => { if let Ok(x) = value.parse::<i32>() { params.fp_max_depth = x; } }
             "fp_improving_margin"    => { if let Ok(x) = value.parse::<i32>() { params.fp_improving_margin = x; } }
+            "qs_futility_margin"     => { if let Ok(x) = value.parse::<i32>() { params.qs_futility_margin = x; } }
             "fp_min_moves_searched"  => { if let Ok(x) = value.parse::<i32>() { params.fp_min_moves_searched = x; } }
             "rfp_scaling"            => { if let Ok(x) = value.parse::<i32>() { params.rfp_scaling = x; } }
             "rfp_improving_scaling"  => { if let Ok(x) = value.parse::<i32>() { params.rfp_improving_scaling = x; } }
@@ -318,13 +319,13 @@ impl UciHandler {
             "lmp_lin_scaling"        => { if let Ok(x) = value.parse::<i32>() { params.lmp_lin_scaling = x; } }
             "lmp_quad_scaling"       => { if let Ok(x) = value.parse::<i32>() { params.lmp_quad_scaling = x; } }
             "lmp_max_depth"          => { if let Ok(x) = value.parse::<i32>() { params.lmp_max_depth = x; } }
-            "lmp_improving_perc"          => { if let Ok(x) = value.parse::<i32>() { params.lmp_improving_perc = x; } }
+            "lmp_improving_perc"     => { if let Ok(x) = value.parse::<i32>() { params.lmp_improving_perc = x; } }
             "cont_hist_scaling"      => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_scaling = x; } }
             "cont_hist_base"         => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_base = x; } }
             "cont_hist_malus_scaling"=> { if let Ok(x) = value.parse::<i32>() { params.cont_hist_malus_scaling = x; } }
             "cont_hist_malus_base"   => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_malus_base = x; }}
-            "cont_hist_scaling_noisy"       => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_scaling_noisy = x; } }
-            "cont_hist_base_noisy"          => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_base_noisy = x; } }
+            "cont_hist_scaling_noisy"=> { if let Ok(x) = value.parse::<i32>() { params.cont_hist_scaling_noisy = x; } }
+            "cont_hist_base_noisy"   => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_base_noisy = x; } }
             "cont_hist_malus_scaling_noisy" => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_malus_scaling_noisy = x; } }
             "cont_hist_malus_base_noisy"    => { if let Ok(x) = value.parse::<i32>() { params.cont_hist_malus_base_noisy = x; } }
             "hpp_quiet_scaling"      => { if let Ok(x) = value.parse::<i32>() { params.hpp_quiet_scaling = x; } }
@@ -404,6 +405,7 @@ fn _print_spsa_options(params: &Params) {
     println!("option name fp_scaling type spin default {} min 0 max 120", params.fp_scaling);
     println!("option name fp_max_depth type spin default {} min 0 max 15", params.fp_max_depth);
     println!("option name fp_improving_margin type spin default {} min 0 max 200", params.fp_improving_margin);
+    println!("option name qs_futility_margin type spin default {} min 200 max 500", params.qs_futility_margin);
     println!("option name fp_min_moves_searched type spin default {} min 1 max 10", params.fp_min_moves_searched);
     println!("option name rfp_scaling type spin default {} min 0 max 150", params.rfp_scaling);
     println!("option name rfp_improving_scaling type spin default {} min 0 max 200", params.rfp_improving_scaling);
