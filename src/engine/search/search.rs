@@ -827,21 +827,30 @@ pub fn quiescence(
     let tt_move = tt_entry.as_ref().and_then(|e| validate_move(encode_move(e.best_move), &moves));
     ctx.ordering.order_captures(pos, &mut moves, tt_move.as_ref());
 
-    for mv in moves {
+    let futility_margin = eval + 375;
+    let prev_move_to = if ply > 0 { ctx.stack.moves[ply-1].map(|m| m.to())} else { None };
 
-        //moves_searched+=1;
+    for mv in moves {
 
         let see = see(pos, mv) as i32;
 
-        if see <0 {
+        if see < 0 {
             continue;
         }
+
+        // If we think this capture can not raise alpha based on stand pat + margin, skip the move
+        // Only if not in check and opponents previous move was not a capture on same square, because then we are in capture sequence and scores are noisy
+        let can_futility_prune = !in_check && see <=0 && futility_margin < alpha && !is_mate_score(alpha) && Some(mv.to()) != prev_move_to;
 
         let incremented_z = pos.update_zobrist_hash::<Zobrist64>(Zobrist64(hash), mv, EnPassantMode::Legal);
 
         let mut child = pos.clone();
 
         child.play_unchecked(mv);
+
+        if can_futility_prune && !child.is_check() {
+            continue
+        }
 
         let child_hash = incremented_z.unwrap_or_else(|| child.zobrist_hash::<Zobrist64>(EnPassantMode::Legal)).0;
 
