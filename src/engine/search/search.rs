@@ -597,11 +597,13 @@ pub fn negamax(
             tacticals_searched.push(mv);
         }
 
+        let incremented_z = pos.update_zobrist_hash::<Zobrist64>(Zobrist64(hash), mv, EnPassantMode::Legal);
+
         let mut child_pos = pos.clone();
 
         child_pos.play_unchecked(mv);
 
-        let hash_child = child_pos.zobrist_hash::<Zobrist64>(EnPassantMode::Legal).0;
+        let hash_child = incremented_z.unwrap_or_else(|| child_pos.zobrist_hash::<Zobrist64>(EnPassantMode::Legal)).0;
 
         ctx.tt.prefetch(hash_child);
 
@@ -834,12 +836,14 @@ pub fn quiescence(
         if see <0 {
             continue;
         }
-        
+
+        let incremented_z = pos.update_zobrist_hash::<Zobrist64>(Zobrist64(hash), mv, EnPassantMode::Legal);
+
         let mut child = pos.clone();
 
         child.play_unchecked(mv);
 
-        let child_hash = child.zobrist_hash::<Zobrist64>(EnPassantMode::Legal).0;
+        let child_hash = incremented_z.unwrap_or_else(|| child.zobrist_hash::<Zobrist64>(EnPassantMode::Legal)).0;
 
         ctx.tt.prefetch(child_hash);
 
