@@ -227,6 +227,20 @@ pub fn negamax(
 
     let mut can_futility_prune = false;
 
+    // =====================================================================================================================//
+    // HINDSIGHT REDUCTION/EXTENSION (idea from Viridithas)                                                                 //
+    // =====================================================================================================================//
+    if !is_root && !is_pv && !in_check && !is_excluded && ctx.stack.evals[ply - 1] != NO_EVAL {
+        let prior_red = ctx.stack.reduction[ply - 1];
+        let eval_sum = static_eval + ctx.stack.evals[ply - 1];
+
+        if prior_red >= 3 && eval_sum <= 0 {
+            depth += 1;
+        }
+        if depth >= 2 && prior_red >= 2 && eval_sum > 125 {
+            depth -= 1;
+        }
+    }
 
     // =====================================================================================================================//
     // REVERSE FUTILITY PRUNING                                                                                             //
@@ -678,7 +692,11 @@ pub fn negamax(
 
             }
 
+            ctx.stack.reduction[ply] = red_clamped as i32;
+
             score = -negamax(&child_pos, ctx, (extended_depth - 1 - red_clamped).max(0) , ply + 1, -alpha-1, -alpha, true, true, &mut local_pv);
+
+            ctx.stack.reduction[ply] = 0;
 
             if score > alpha && red_clamped >0 {
                 score = -negamax(&child_pos, ctx, (extended_depth - 1).max(0), ply + 1, -alpha - 1, -alpha, true, !cut_node, &mut local_pv);
