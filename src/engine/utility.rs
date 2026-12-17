@@ -177,6 +177,7 @@ pub fn build_search_context<'a>(
             evals:            [0; MAX_PLY],
             double_exts:      [0; MAX_PLY],
             threats:          [Bitboard::EMPTY; MAX_PLY],
+            reduction:        [0; MAX_PLY],
         },
         root_move_nodes:      Box::new([[0; 64]; 64]),
         excluded_move:        [None; MAX_PLY],
