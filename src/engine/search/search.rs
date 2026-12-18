@@ -131,8 +131,6 @@ pub fn negamax(
     let in_check = pos.is_check();
     let is_pv = beta-alpha >1;
     let is_excluded = ctx.excluded_move[ply].is_some();
-    let do_probcut;
-
 
     let mut best_score = MIN_INF;
     let mut corr = 0;
@@ -368,22 +366,20 @@ pub fn negamax(
     // TODO experiment with parameters, maybe add improving heuristic later
 
     let probcut_beta = beta + ctx.params.pc_beta_margin - i32::from(improving) * ctx.params.pc_improving_margin;
+    let probcut_depth = depth.saturating_sub(4).max(1);
 
-    do_probcut = tt_entry.as_ref().is_none_or(|e| {e.score >= probcut_beta});
+    let tt_blocks = tt_entry.as_ref().is_some_and(|e| {
+        e.depth as usize >= probcut_depth + 1 && score_from_tt(e.score, ply) < probcut_beta
+    });
 
 
     if !is_excluded
-        && !is_pv
         && !in_check
         && depth >= ctx.params.pc_min_depth as usize
         && !is_mate_score(beta)
-        && do_probcut
+        && !tt_blocks
         && cut_node
-        && false
     {
-        let probcut_depth = (depth - 3 - ((static_eval-beta)/ctx.params.pc_depth_divisor) as usize)
-            .clamp(0,ctx.params.pc_min_depth as usize)
-            .clamp(0,depth-1);
 
         let mut captures = pos.capture_moves();
         ctx.ordering.order_captures(pos, &mut captures, tt_move.as_ref());
@@ -392,19 +388,13 @@ pub fn negamax(
 
             // TODO only do probcut for captures with high histroy?
 
-            if see(pos,mv) as i32 <= ctx.params.pc_see_thr {
+            if see(pos,mv) as i32 <= (probcut_beta - static_eval)*1024/ctx.params.pc_see_divisor {
                 continue;
             }
 
             let mut child_pos = pos.clone();
 
             child_pos.play_unchecked(mv);
-
-            // TODO try skip if child pos is in check
-
-            if child_pos.is_check(){
-                continue;
-            }
 
             make_move_nnue(pos, &child_pos, &mv ,&mut ctx.nnue);
 
@@ -416,10 +406,8 @@ pub fn negamax(
 
             let mut probcut_score = -quiescence(&child_pos, ctx, -probcut_beta, -probcut_beta + 1, ply + 1);
 
-
-
             if probcut_score >= probcut_beta {
-                probcut_score = -negamax(&child_pos, ctx, probcut_depth, ply + 1, -probcut_beta, -probcut_beta + 1, false, false, &mut PvTable::new());
+                probcut_score = -negamax(&child_pos, ctx, probcut_depth-1, ply + 1, -probcut_beta, -probcut_beta + 1, false, false, &mut PvTable::new());
             }
 
             ctx.decrease_history();
@@ -428,9 +416,13 @@ pub fn negamax(
 
             ctx.stack.moves[ply] = None;
 
+            if (*ctx.stop).load(Ordering::Relaxed){
+                return DRAW_SCORE;
+            }
+
             if probcut_score >= probcut_beta {
-                tt_store(hash, ctx, probcut_depth + 1, probcut_score, raw_eval, Bound::Lower, Some(mv), ply);
-                return probcut_score;
+                tt_store(hash, ctx, probcut_depth+1, probcut_score, raw_eval, Bound::Lower, Some(mv), ply);
+                return probcut_score - (probcut_beta - beta);
             }
         }
     }
