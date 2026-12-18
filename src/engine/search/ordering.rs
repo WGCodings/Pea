@@ -89,10 +89,8 @@ impl MoveOrdering {
         
         let mut score = ctx.history.quiet.get(pos, mv, ctx.stack.threats[ply]);
 
-        if let (Some(sq), Some(from)) = (ctx.stack.nmp_threat_square[ply], mv.from()) {
-            if from == sq {
-                score += 20_000;
-            }
+        if mv.from().is_some() && mv.from() == ctx.stack.nmp_threat_square[ply] {
+            score += 20_000;
         }
         // onlY compare even plies ago, 1,2,2n ply continuation
         for i in 0..MAX_PLY_CONTINUATION_HISTORY {
