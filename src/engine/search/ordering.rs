@@ -40,7 +40,7 @@ impl MoveOrdering {
         mv: &Move,
         tt_move: Option<&Move>,
         killers: &[Option<Move>; 3],
-        ply : usize,
+        ply: usize,
     ) -> i32 {
 
 
@@ -58,16 +58,13 @@ impl MoveOrdering {
             let see = see(pos, *mv);
             let hist = ctx.history.noisy.get(pos, mv, ctx.stack.threats[ply]);
 
-            if see > 0{
-                return 800_000 + see as i32 + 16 * self.mvv_lva_score(pos, mv) + hist ;
-            }
-            else if see == 0{
+            if see > 0 {
+                return 800_000 + see as i32 + 16 * self.mvv_lva_score(pos, mv) + hist;
+            } else if see == 0 {
                 return 750_000 + hist;
-            }
-            else {
+            } else {
                 return -5_000 + see as i32 + hist;
             }
-
         }
         // ============================================================
         // 3. Killer moves
@@ -84,35 +81,28 @@ impl MoveOrdering {
         // ============================================================
         // 4. Quiet move ordering : Continuation history + normal history
         // ============================================================
-        let piece = mv.role() as usize-1;
-        let to    = mv.to() as usize;
-        
+        let piece = mv.role() as usize - 1;
+        let to = mv.to() as usize;
+
         let mut score = ctx.history.quiet.get(pos, mv, ctx.stack.threats[ply]);
 
         // onlY compare even plies ago, 1,2,2n ply continuation
         for i in 0..MAX_PLY_CONTINUATION_HISTORY {
-            if ply > i  && ((1+i)%2 ==0 || i==0) {
+            if ply > i && ((1 + i) % 2 == 0 || i == 0) {
                 if let Some(prev) = ctx.stack.moves[ply - 1 - i] {
                     let prev_piece = prev.role() as usize - 1;
-                    let prev_to    = prev.to() as usize;
+                    let prev_to = prev.to() as usize;
 
                     score += ctx.history.continuation.table[i][prev_piece][prev_to][piece][to] as i32;
                 }
             }
         }
 
-        if mv.from().is_some() && mv.from() == ctx.stack.nmp_threat_square[ply] {
-            score = if score > 0 {
-                (score * 200 / 100).min(score + MAX_HISTORY)
-            } else {
-                score + 20_000
-            };
+        if mv.from().is_some() && mv.from() == ctx.stack.nmp_threat_square[ply] && score > 0 {
+            score = score * 200 / 100;
         }
-
         score
     }
-
-
 
     // =====================================================================================================================//
     // ASSIGN SCORE CAPTURE MOVES, SHOULD ADD SEE                                                                           //
