@@ -388,7 +388,7 @@ pub fn negamax(
 
             // TODO only do probcut for captures with high histroy?
 
-            if see(pos,mv) as i32 <= (probcut_beta - static_eval) {
+            if see(pos,mv) as i32 <= (probcut_beta - static_eval)*1024/ctx.params.pc_see_divisor {
                 continue;
             }
 
@@ -421,7 +421,7 @@ pub fn negamax(
             }
 
             if probcut_score >= probcut_beta {
-                tt_store(hash, ctx, probcut_depth + 1, probcut_score, raw_eval, Bound::Lower, Some(mv), ply);
+                tt_store(hash, ctx, probcut_depth, probcut_score, raw_eval, Bound::Lower, Some(mv), ply);
                 return probcut_score - (probcut_beta - beta);
             }
         }
