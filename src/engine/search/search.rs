@@ -139,6 +139,8 @@ pub fn negamax(
     if ply > 0 {
         ctx.stack.double_exts[ply] = ctx.stack.double_exts[ply-1];
     }
+    ctx.stack.best_move[ply] = None;
+    ctx.stack.nmp_threat_square[ply] = None;
 
     check_time(ctx);
 
@@ -311,6 +313,15 @@ pub fn negamax(
 
             if v_score >= beta {
                 return beta;
+            }
+        }
+        // we failed nmp because our opponent can capture a piece
+        // so that square is threatened, so give bonus in ordering to move piece away from that square
+        if score < beta {
+            if let Some(m) = ctx.stack.best_move[ply + 1] {
+                if m.is_capture() && pos.board().color_at(m.to()) == Some(pos.turn()) {
+                    ctx.stack.nmp_threat_square[ply] = Some(m.to());
+                }
             }
         }
     }
@@ -761,6 +772,8 @@ pub fn negamax(
     if !(*ctx.stop).load(Ordering::Relaxed) && !is_excluded{
         tt_store(hash, ctx, depth, best_score, raw_eval,node_type, best_move,ply);
     }
+
+    ctx.stack.best_move[ply] = best_move;
     best_score
 }
 
@@ -778,8 +791,13 @@ pub fn quiescence(
 ) -> i32 {
 
     ctx.stats.nodes += 1;
+
+    ctx.stack.best_move[ply] = None;
+
     (*ctx.node_count).fetch_add(1, Ordering::Relaxed);
+
     check_time(ctx);
+
     if (*ctx.stop).load(Ordering::Relaxed){ return DRAW_SCORE; }
 
     if ctx.is_threefold(pos) || ctx.is_50_moves(pos) {
@@ -890,6 +908,7 @@ pub fn quiescence(
             if !(*ctx.stop).load(Ordering::Relaxed) {
                 tt_store(hash, ctx, 0, score, raw_eval, Bound::Lower, Some(mv), ply);
             }
+            ctx.stack.best_move[ply] = Some(mv);
             return beta;
         }
 
@@ -907,6 +926,8 @@ pub fn quiescence(
     if !(*ctx.stop).load(Ordering::Relaxed) {
         tt_store(hash, ctx, 0, alpha, raw_eval,node_type,best_move,ply);
     }
+
+    ctx.stack.best_move[ply] = best_move;
     alpha
 }
 
