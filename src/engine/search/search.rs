@@ -372,7 +372,6 @@ pub fn negamax(
         e.depth as usize >= probcut_depth + 1 && score_from_tt(e.score, ply) < probcut_beta
     });
 
-
     if !is_excluded
         && !in_check
         && depth >= ctx.params.pc_min_depth as usize
