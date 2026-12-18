@@ -19,6 +19,7 @@ pub struct Stack {
     pub double_exts: [i32; MAX_PLY],
     pub threats : [Bitboard; MAX_PLY],
     pub reduction: [i32; MAX_PLY],
+    pub best_move: [Option<Move>; MAX_PLY],
     pub nmp_threat_square: [Option<Square>; MAX_PLY],
 }
 // The searchcontext is passed on during the search and contains parameters, time management, history, tt tables etc

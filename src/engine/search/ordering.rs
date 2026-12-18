@@ -1,7 +1,7 @@
 use shakmaty::{Chess, Move, MoveList, Position, Role};
 use crate::engine::search::context::SearchContext;
 use crate::engine::search::see::see;
-use crate::engine::types::MAX_PLY_CONTINUATION_HISTORY;
+use crate::engine::types::{MAX_HISTORY, MAX_PLY_CONTINUATION_HISTORY};
 use arrayvec::ArrayVec;
 
 #[derive(Clone)]
@@ -89,9 +89,6 @@ impl MoveOrdering {
         
         let mut score = ctx.history.quiet.get(pos, mv, ctx.stack.threats[ply]);
 
-        if mv.from().is_some() && mv.from() == ctx.stack.nmp_threat_square[ply] {
-            score += 20_000;
-        }
         // onlY compare even plies ago, 1,2,2n ply continuation
         for i in 0..MAX_PLY_CONTINUATION_HISTORY {
             if ply > i  && ((1+i)%2 ==0 || i==0) {
@@ -99,11 +96,19 @@ impl MoveOrdering {
                     let prev_piece = prev.role() as usize - 1;
                     let prev_to    = prev.to() as usize;
 
-
                     score += ctx.history.continuation.table[i][prev_piece][prev_to][piece][to] as i32;
                 }
             }
         }
+
+        if mv.from().is_some() && mv.from() == ctx.stack.nmp_threat_square[ply] {
+            score = if score > 0 {
+                (score * 200 / 100).min(score + MAX_HISTORY)
+            } else {
+                score + 20_000
+            };
+        }
+
         score
     }
 
