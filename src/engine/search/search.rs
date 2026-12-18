@@ -421,7 +421,7 @@ pub fn negamax(
             }
 
             if probcut_score >= probcut_beta {
-                tt_store(hash, ctx, probcut_depth, probcut_score, raw_eval, Bound::Lower, Some(mv), ply);
+                tt_store(hash, ctx, probcut_depth+1, probcut_score, raw_eval, Bound::Lower, Some(mv), ply);
                 return probcut_score - (probcut_beta - beta);
             }
         }
