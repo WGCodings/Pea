@@ -160,7 +160,7 @@ impl Params {
             hpp_quiet_scaling: 22,
             hpp_tactical_scaling: 86,
             // internal iterative deepening
-            iir_min_depth: 2,
+            iir_min_depth: 6,
             se_dext_margin: 16,
             se_scaling: 3,
             se_depth_ok: 4,

@@ -355,7 +355,7 @@ pub fn negamax(
     // TODO try extra reduction of larger depth
     // TODO add cutnode condition
     // TODO There is also an idea of reducing depth by more if the node has been searched before at a depth greater than or equal to current depth, but yet no hash move is found.
-    if cut_node && tt_move.is_none() && depth >= ctx.params.iir_min_depth as usize{
+    if tt_move.is_none() && depth >= ctx.params.iir_min_depth as usize - usize::from(improving){
         depth -= 1;
     }
 
