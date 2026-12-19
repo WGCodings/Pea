@@ -179,7 +179,6 @@ pub fn build_search_context<'a>(
             threats:          [Bitboard::EMPTY; MAX_PLY],
             reduction:        [0; MAX_PLY],
             best_move:        [None; MAX_PLY],
-            nmp_threat_square:[None; MAX_PLY],
         },
         root_move_nodes:      Box::new([[0; 64]; 64]),
         excluded_move:        [None; MAX_PLY],

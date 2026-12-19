@@ -140,7 +140,6 @@ pub fn negamax(
         ctx.stack.double_exts[ply] = ctx.stack.double_exts[ply-1];
     }
 
-    ctx.stack.nmp_threat_square[ply] = None;
     ctx.stack.best_move[ply] = None;
 
     check_time(ctx);
@@ -320,8 +319,10 @@ pub fn negamax(
         // so that square is threatened, so give bonus in ordering to move piece away from that square
         if score < beta {
             if let Some(m) = ctx.stack.best_move[ply + 1] {
-                if pos.board().color_at(m.to()) == Some(pos.turn()) && m.is_capture() {
-                    ctx.stack.nmp_threat_square[ply] = Some(m.to());   // our piece the opponent wants to take
+                if !m.is_capture() && !m.is_promotion() {
+                    let nmp_depth = (depth - reduction) as i32;
+                    let bonus = (150 * nmp_depth).min(1500);
+                    ctx.history.quiet.update(&child_pos, &m, bonus, 0, &[], ctx.stack.threats[ply + 1]);
                 }
             }
         }
