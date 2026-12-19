@@ -98,8 +98,8 @@ impl MoveOrdering {
             }
         }
 
-        if mv.from().is_some() && mv.from() == ctx.stack.nmp_threat_square[ply] {
-            score += 5000;
+        if mv.from().is_some() && mv.from() == ctx.stack.nmp_threat_square[ply] && score > 0 {
+            score = score * 200 / 100;
         }
         score
     }
