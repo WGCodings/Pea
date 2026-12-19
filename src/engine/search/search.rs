@@ -315,14 +315,13 @@ pub fn negamax(
                 return beta;
             }
         }
-        // we failed nmp because our opponent can capture a piece
-        // so that square is threatened, so give bonus in ordering to move piece away from that square
         if score < beta {
-            if let Some(m) = ctx.stack.best_move[ply + 1] {
-                if !m.is_capture() && !m.is_promotion() {
+            // Idea from Potential
+            if let Some(prev) = ctx.stack.moves[ply - 1] {
+                if !prev.is_capture() && !prev.is_promotion() {
                     let nmp_depth = (depth - reduction) as i32;
                     let bonus = (150 * nmp_depth).min(1500);
-                    ctx.history.quiet.update(&child_pos, &m, bonus, 0, &[], ctx.stack.threats[ply + 1]);
+                    ctx.history.quiet.update(pos, &prev, bonus, 0, &[], threats(pos));
                 }
             }
         }
