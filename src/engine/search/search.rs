@@ -496,6 +496,12 @@ pub fn negamax(
                     continue;
                 }
             }
+            else {
+                let hist = ctx.history.noisy.get(pos, &mv, ctx.stack.threats[ply]);
+                if hist < -(ctx.params.hist_prune_margin * depth as i32 * depth as i32) {
+                    continue;
+                }
+            }
         }
 
 
