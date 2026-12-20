@@ -498,7 +498,7 @@ pub fn negamax(
             }
             else {
                 let hist = ctx.history.noisy.get(pos, &mv, ctx.stack.threats[ply]);
-                if hist < -(ctx.params.hist_prune_margin * depth as i32 * depth as i32) {
+                if hist < -(1500 * depth as i32 * depth as i32) {
                     continue;
                 }
             }
