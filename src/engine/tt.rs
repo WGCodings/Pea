@@ -39,6 +39,7 @@ pub struct TTEntry {
     pub eval:      i32,
     pub bound:     Bound,
     pub best_move: Option<Move>,
+    pub tt_pv:     bool
 }
 
 impl TTEntry {
@@ -71,6 +72,7 @@ struct Layout {
     info:  u8,  // age(5 bits) | occupied (1 bit) | bound(2 bits)
 }
 const OCCUPIED_MASK : u8 = 0b0000_0100; // Mask to get occupied bit from info
+const TT_PV_MASK : u8 = 0b0000_1000; // Mask to get ttpv bit from info
 
 // Helpers to go from layout to u64 and back
 #[inline(always)]
@@ -143,7 +145,8 @@ impl TranspositionTable {
                 score: layout.score as i32,
                 eval: bucket.evals[i].load(Ordering::Relaxed) as i16 as i32,
                 bound,
-                best_move: decode_move_partial(layout.mv)
+                best_move: decode_move_partial(layout.mv),
+                tt_pv: layout.info & TT_PV_MASK != 0,
             });
         }
         None
@@ -151,7 +154,7 @@ impl TranspositionTable {
 
     #[inline(always)]
     pub fn store(&self, key: u64, depth: usize, score: i32, eval: i32,
-                 bound: Bound, best_move: Option<Move>) {
+                 bound: Bound, best_move: Option<Move>, tt_pv : bool) {
         let bucket      = &self.table[self.index(key)];
         let current_age = self.age.load(Ordering::Relaxed);
         let key_lower16 = key as u16;
@@ -167,7 +170,7 @@ impl TranspositionTable {
                 break;
             }
             // Pick the slot with the worst fitness as the one to overwrite
-            let age_diff = (current_age.wrapping_sub(layout.info >> 3) & 31) as i32;
+            let age_diff = (current_age.wrapping_sub(layout.info >> 4) & 15) as i32;
             let fitness = layout.depth as i32 - 8 * age_diff;
             if fitness < slot_fitness {
                 worst_slot = slot;
@@ -177,7 +180,7 @@ impl TranspositionTable {
 
         let target_slot = unpack(bucket.entries[worst_slot].load(Ordering::Relaxed));
         let is_key_match = target_slot.info & OCCUPIED_MASK != 0 && target_slot.key == key_lower16;
-        let same_search = target_slot.info >> 3 == current_age;
+        let same_search = target_slot.info >> 4 == current_age;
 
         if is_key_match && same_search && target_slot.depth > depth as u8 + 2 {
             return;
@@ -196,7 +199,7 @@ impl TranspositionTable {
             score: score as i16,
             mv: best_move_encoded,
             depth: depth as u8,
-            info: (current_age << 3) | OCCUPIED_MASK | (bound as u8)
+            info: (current_age << 4) | ((tt_pv as u8) << 3) | OCCUPIED_MASK | (bound as u8)
         };
 
         bucket.evals[worst_slot].store(eval as i16 as u16, Ordering::Relaxed);
@@ -222,7 +225,7 @@ impl TranspositionTable {
             .flat_map(|b| b.entries.iter())
             .filter(|e| {
                 let layout = unpack(e.load(Ordering::Relaxed));
-                layout.info & OCCUPIED_MASK != 0 && (layout.info >> 3) == current_age
+                layout.info & OCCUPIED_MASK != 0 && (layout.info >> 4) == current_age
             })
             .count();
 
@@ -233,7 +236,7 @@ impl TranspositionTable {
         let _ = self.age.fetch_update(
             Ordering::Relaxed,
             Ordering::Relaxed,
-            |age| Some((age + 1) % 32),
+            |age| Some((age + 1) % 16),
         );
     }
 
@@ -386,6 +389,6 @@ pub fn score_from_tt(score: i32, ply: usize) -> i32 {
 }
 
 #[inline(always)]
-pub(crate) fn tt_store(key: u64, ctx: &SearchContext, depth: usize, best_score: i32, eval: i32, bound: Bound, best_move: Option<Move>, ply: usize){
-    ctx.tt.store(key, depth, score_to_tt(best_score, ply), eval, bound, best_move);
+pub(crate) fn tt_store(key: u64, ctx: &SearchContext, depth: usize, best_score: i32, eval: i32, bound: Bound, best_move: Option<Move>, ply: usize, tt_pv : bool){
+    ctx.tt.store(key, depth, score_to_tt(best_score, ply), eval, bound, best_move, tt_pv);
 }

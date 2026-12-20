@@ -310,6 +310,7 @@ impl UciHandler {
             "lmr_bad_see"            => { if let Ok(x) = value.parse::<i32>() { params.lmr_bad_see = x; } }
             "lmr_child_check"        => { if let Ok(x) = value.parse::<i32>() { params.lmr_child_check = x; } }
             "lmr_is_pv"              => { if let Ok(x) = value.parse::<i32>() { params.lmr_is_pv = x; } }
+            "lmr_tt_pv"              => { if let Ok(x) = value.parse::<i32>() { params.lmr_tt_pv = x; } }
             "aspw_min_depth"         => { if let Ok(x) = value.parse::<i32>() { params.aspw_min_depth = x; } }
             "aspw_window_size"       => { if let Ok(x) = value.parse::<i32>() { params.aspw_window_size = x; } }
             "fp_base"                => { if let Ok(x) = value.parse::<i32>() { params.fp_base = x; } }
@@ -410,6 +411,7 @@ fn _print_spsa_options(params: &Params) {
     println!("option name lmr_bad_see type spin default {} min 0 max 200", params.lmr_bad_see);
     println!("option name lmr_child_check type spin default {} min 0 max 200", params.lmr_child_check);
     println!("option name lmr_is_pv type spin default {} min 0 max 200", params.lmr_is_pv);
+    println!("option name lmr_tt_pv type spin default {} min 0 max 200", params.lmr_tt_pv);
     println!("option name aspw_min_depth type spin default {} min 1 max 10", params.aspw_min_depth);
     println!("option name aspw_window_size type spin default {} min 5 max 150", params.aspw_window_size);
     println!("option name fp_base type spin default {} min 0 max 120", params.fp_base);

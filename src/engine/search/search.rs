@@ -181,6 +181,10 @@ pub fn negamax(
         None
     };
 
+    // Store tt_pv on stack (and in tt), can be used on LMR to reduce less
+    let tt_pv = if is_excluded { ctx.stack.tt_pv[ply] } else { is_pv || tt_entry.as_ref().is_some_and(|e| e.tt_pv) };
+    ctx.stack.tt_pv[ply] = tt_pv;
+
     if !is_pv && !is_root && !is_excluded && tt_entry.is_some() {
         if let Some(score) = tt_entry.as_ref().and_then(|e| e.try_score(depth, alpha, beta, ply)) {
             return score;
@@ -194,7 +198,7 @@ pub fn negamax(
         e.eval
     } else {
         let eval = evaluate(pos, ctx.network, &mut ctx.nnue, ctx.material_scaling, ctx.hmc_scaling, ctx.params);
-        tt_store(hash, ctx, depth, 0, eval, Bound::None, None ,ply);
+        tt_store(hash, ctx, depth, 0, eval, Bound::None, None ,ply, tt_pv);
         eval
     };
 
@@ -421,7 +425,7 @@ pub fn negamax(
             }
 
             if probcut_score >= probcut_beta {
-                tt_store(hash, ctx, probcut_depth+1, probcut_score, raw_eval, Bound::Lower, Some(mv), ply);
+                tt_store(hash, ctx, probcut_depth+1, probcut_score, raw_eval, Bound::Lower, Some(mv), ply, tt_pv);
                 return probcut_score - (probcut_beta - beta);
             }
         }
@@ -670,6 +674,9 @@ pub fn negamax(
                 if is_pv{
                     reduction -= ctx.params.lmr_is_pv; // default 100
                 }
+                if tt_pv{
+                    reduction -= ctx.params.lmr_tt_pv;
+                }
 
                 let hist_red = if is_quiet {
                     (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
@@ -759,7 +766,7 @@ pub fn negamax(
 
 
     if !(*ctx.stop).load(Ordering::Relaxed) && !is_excluded{
-        tt_store(hash, ctx, depth, best_score, raw_eval,node_type, best_move,ply);
+        tt_store(hash, ctx, depth, best_score, raw_eval,node_type, best_move,ply, tt_pv);
     }
     best_score
 }
@@ -799,6 +806,8 @@ pub fn quiescence(
         }
     }
 
+    let tt_pv = tt_entry.as_ref().is_some_and(|e| e.tt_pv);
+
     // TODO if in check, generate all evasions, not only capture evasions
     let raw_eval = if in_check{
         NO_EVAL
@@ -807,7 +816,7 @@ pub fn quiescence(
         entry.eval
     } else {
         let eval = evaluate(pos, ctx.network, &mut ctx.nnue, ctx.material_scaling, ctx.hmc_scaling, ctx.params);
-        tt_store(hash, ctx, 0, 0, eval, Bound::None, None ,ply);
+        tt_store(hash, ctx, 0, 0, eval, Bound::None, None ,ply, tt_pv);
         eval
     };
 
@@ -888,7 +897,7 @@ pub fn quiescence(
 
         if score >= beta {
             if !(*ctx.stop).load(Ordering::Relaxed) {
-                tt_store(hash, ctx, 0, score, raw_eval, Bound::Lower, Some(mv), ply);
+                tt_store(hash, ctx, 0, score, raw_eval, Bound::Lower, Some(mv), ply, tt_pv);
             }
             return beta;
         }
@@ -905,7 +914,7 @@ pub fn quiescence(
     }
     */
     if !(*ctx.stop).load(Ordering::Relaxed) {
-        tt_store(hash, ctx, 0, alpha, raw_eval,node_type,best_move,ply);
+        tt_store(hash, ctx, 0, alpha, raw_eval,node_type,best_move,ply, tt_pv);
     }
     alpha
 }

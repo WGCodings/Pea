@@ -33,6 +33,7 @@ pub struct Params {
     pub lmr_bad_see: i32,
     pub lmr_child_check: i32,
     pub lmr_is_pv: i32,
+    pub lmr_tt_pv: i32,
 
     pub aspw_min_depth: i32,
     pub aspw_window_size: i32,
@@ -143,6 +144,7 @@ impl Params {
             lmr_bad_see: 100,
             lmr_child_check: 100,
             lmr_is_pv: 100,
+            lmr_tt_pv: 100,
             aspw_min_depth: 5,
             aspw_window_size: 32,
             aspw_widening_factor: 2.105,
