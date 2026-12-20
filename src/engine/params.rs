@@ -27,6 +27,12 @@ pub struct Params {
     pub lmr_history_divisor: i32,
     pub lmr_see_thr: i32,
     pub lmr_corr_scaling: i32,
+    pub lmr_tt_capture: i32,
+    pub lmr_not_improving: i32,
+    pub lmr_cut_node: i32,
+    pub lmr_bad_see: i32,
+    pub lmr_child_check: i32,
+    pub lmr_is_pv: i32,
 
     pub aspw_min_depth: i32,
     pub aspw_window_size: i32,
@@ -96,7 +102,6 @@ pub struct Params {
     pub cont_hist_malus_base_noisy: i32,
     pub lmp_improving_perc: i32,
     pub qs_futility_margin: i32,
-    
 }
 
 impl Params {
@@ -132,6 +137,12 @@ impl Params {
             lmr_see_thr: 3,
             lmr_corr_scaling: 31,
             // ASPIRATION WINDOW
+            lmr_tt_capture: 100,
+            lmr_not_improving: 100,
+            lmr_cut_node: 100,
+            lmr_bad_see: 100,
+            lmr_child_check: 100,
+            lmr_is_pv: 100,
             aspw_min_depth: 5,
             aspw_window_size: 32,
             aspw_widening_factor: 2.105,

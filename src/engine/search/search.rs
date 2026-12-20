@@ -643,44 +643,44 @@ pub fn negamax(
                 };
 
                 // Base reductionQ
-                reduction = (base + (depth as f32).ln() * (moves_searched as f32).ln() / scaling) as i32;
+                reduction = ((base + (depth as f32).ln() * (moves_searched as f32).ln() / scaling) * 100.0) as i32;
                 
                 // TODO decrease if passed pawn push
 
                 if let Some(ttm) = tt_move {
                     if ttm.is_capture() || ttm.is_promotion() {
-                        reduction += 1;
+                        reduction += ctx.params.lmr_tt_capture; // default 100
                     }
                 }
 
-                reduction += i32::from(!improving);
+                reduction += i32::from(!improving) * ctx.params.lmr_not_improving; // default 100
 
-                reduction += i32::from(cut_node);
+                reduction += i32::from(cut_node) * ctx.params.lmr_cut_node; // default 100
 
-                reduction -= corr.abs()/ctx.params.lmr_corr_scaling;
+                reduction -= corr.abs() * 100 / ctx.params.lmr_corr_scaling;
 
 
                 if see as i32 <= ctx.params.lmr_see_thr {
-                    reduction += 1;
+                    reduction += ctx.params.lmr_bad_see; // default 100
                 }
 
                 if child_pos.is_check(){
-                    reduction -=1;
+                    reduction -= ctx.params.lmr_child_check; // default 100
                 }
                 if is_pv{
-                    reduction -= 1;
+                    reduction -= ctx.params.lmr_is_pv; // default 100
                 }
 
                 let hist_red = if is_quiet {
                     (ctx.history.quiet.get(pos, &mv, ctx.stack.threats[ply])
-                        + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)) / ctx.params.lmr_history_divisor
+                        + ctx.history.continuation.get(&mv, ply, &ctx.stack.moves)) * 100 / ctx.params.lmr_history_divisor
                 } else {
-                    ctx.history.noisy.get(pos, &mv, ctx.stack.threats[ply]) / ctx.params.lmr_history_divisor_noisy
+                    ctx.history.noisy.get(pos, &mv, ctx.stack.threats[ply]) * 100 / ctx.params.lmr_history_divisor_noisy
                 };
 
                 reduction -= hist_red;
 
-                red_clamped = (reduction.max(0) as usize).clamp(0,extended_depth - 1);
+                red_clamped = ((reduction.max(0)/100) as usize).clamp(0,extended_depth - 1);
 
             }
 

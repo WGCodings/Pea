@@ -304,6 +304,12 @@ impl UciHandler {
             "lmr_history_divisor_noisy"     => { if let Ok(x) = value.parse::<i32>() { params.lmr_history_divisor_noisy = x; } }
             "lmr_see_thr"            => { if let Ok(x) = value.parse::<i32>() { params.lmr_see_thr = x; } }
             "lmr_corr_scaling"       => { if let Ok(x) = value.parse::<i32>() { params.lmr_corr_scaling = x; } }
+            "lmr_tt_capture"         => { if let Ok(x) = value.parse::<i32>() { params.lmr_tt_capture = x; } }
+            "lmr_not_improving"      => { if let Ok(x) = value.parse::<i32>() { params.lmr_not_improving = x; } }
+            "lmr_cut_node"           => { if let Ok(x) = value.parse::<i32>() { params.lmr_cut_node = x; } }
+            "lmr_bad_see"            => { if let Ok(x) = value.parse::<i32>() { params.lmr_bad_see = x; } }
+            "lmr_child_check"        => { if let Ok(x) = value.parse::<i32>() { params.lmr_child_check = x; } }
+            "lmr_is_pv"              => { if let Ok(x) = value.parse::<i32>() { params.lmr_is_pv = x; } }
             "aspw_min_depth"         => { if let Ok(x) = value.parse::<i32>() { params.aspw_min_depth = x; } }
             "aspw_window_size"       => { if let Ok(x) = value.parse::<i32>() { params.aspw_window_size = x; } }
             "fp_base"                => { if let Ok(x) = value.parse::<i32>() { params.fp_base = x; } }
@@ -397,7 +403,13 @@ fn _print_spsa_options(params: &Params) {
     println!("option name lmr_min_depth type spin default {} min 1 max 10", params.lmr_min_depth);
     println!("option name lmr_history_divisor type spin default {} min 4096 max 16384", params.lmr_history_divisor);
     println!("option name lmr_see_thr type spin default {} min -10 max 100", params.lmr_see_thr);
-    println!("option name lmr_corr_scaling type spin default {} min 20 max 60", params.lmr_corr_scaling);
+    println!("option name lmr_corr_scaling type spin default {} min 10 max 100", params.lmr_corr_scaling);
+    println!("option name lmr_tt_capture type spin default {} min 0 max 200", params.lmr_tt_capture);
+    println!("option name lmr_not_improving type spin default {} min 0 max 200", params.lmr_not_improving);
+    println!("option name lmr_cut_node type spin default {} min 0 max 200", params.lmr_cut_node);
+    println!("option name lmr_bad_see type spin default {} min 0 max 200", params.lmr_bad_see);
+    println!("option name lmr_child_check type spin default {} min 0 max 200", params.lmr_child_check);
+    println!("option name lmr_is_pv type spin default {} min 0 max 200", params.lmr_is_pv);
     println!("option name aspw_min_depth type spin default {} min 1 max 10", params.aspw_min_depth);
     println!("option name aspw_window_size type spin default {} min 5 max 150", params.aspw_window_size);
     println!("option name fp_base type spin default {} min 0 max 120", params.fp_base);
