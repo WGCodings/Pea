@@ -674,7 +674,7 @@ pub fn negamax(
                 if is_pv{
                     reduction -= ctx.params.lmr_is_pv; // default 100
                 }
-                if tt_pv{
+                if tt_pv && !is_pv{
                     reduction -= ctx.params.lmr_tt_pv;
                 }
 
