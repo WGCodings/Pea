@@ -696,7 +696,7 @@ pub fn negamax(
 
                 let reduced_depth = new_depth - red_clamped;
 
-                if score > best_score + 40 + 2 * new_depth as i32{
+                if score > best_score + ctx.params.lmr_ext_margin + 2 * new_depth as i32{
                     new_depth += 1;
                 }
                 if new_depth > reduced_depth {
