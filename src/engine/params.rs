@@ -27,6 +27,7 @@ pub struct Params {
     pub lmr_history_divisor: i32,
     pub lmr_see_thr: i32,
     pub lmr_corr_scaling: i32,
+    pub lmr_ext_margin: i32,
 
     pub aspw_min_depth: i32,
     pub aspw_window_size: i32,
@@ -96,7 +97,8 @@ pub struct Params {
     pub cont_hist_malus_base_noisy: i32,
     pub lmp_improving_perc: i32,
     pub qs_futility_margin: i32,
-    
+
+
 }
 
 impl Params {
@@ -131,6 +133,7 @@ impl Params {
             cont_hist_base_noisy: 100,
             lmr_see_thr: 3,
             lmr_corr_scaling: 31,
+            lmr_ext_margin: 40,
             // ASPIRATION WINDOW
             aspw_min_depth: 5,
             aspw_window_size: 32,

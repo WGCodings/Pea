@@ -690,11 +690,21 @@ pub fn negamax(
 
             ctx.stack.reduction[ply] = 0;
 
+            let mut new_depth = extended_depth - 1;
+
             if score > alpha && red_clamped >0 {
-                score = -negamax(&child_pos, ctx, (extended_depth - 1).max(0), ply + 1, -alpha - 1, -alpha, true, !cut_node, &mut local_pv);
+
+                let reduced_depth = new_depth - red_clamped;
+
+                if score > best_score + ctx.params.lmr_ext_margin + 2 * new_depth as i32{
+                    new_depth += 1;
+                }
+                if new_depth > reduced_depth {
+                    score = -negamax(&child_pos, ctx, new_depth, ply + 1, -alpha - 1, -alpha, true, !cut_node, &mut local_pv);
+                }
             }
             if score > alpha && score < beta {
-                score = -negamax(&child_pos, ctx, (extended_depth - 1).max(0), ply + 1, -beta, -alpha, true, false, &mut local_pv);
+                score = -negamax(&child_pos, ctx, new_depth, ply + 1, -beta, -alpha, true, false, &mut local_pv);
             }
         }
 
