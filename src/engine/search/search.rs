@@ -915,7 +915,6 @@ pub fn quiescence(
             alpha = score;
         }
     }
-
     if !(*ctx.stop).load(Ordering::Relaxed) {
         tt_store(hash, ctx, 0, best_score, raw_eval,node_type,best_move,ply);
     }
