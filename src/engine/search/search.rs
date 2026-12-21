@@ -299,7 +299,7 @@ pub fn negamax(
 
             // low depth or in verification, dont verify again
             if ctx.nmp_min_ply > 0 || depth < ctx.params.nmp_verif_depth as usize {
-                return beta;
+                return score;
             }
 
             // Source stockfish for idea
@@ -310,7 +310,7 @@ pub fn negamax(
             if (*ctx.stop).load(Ordering::Relaxed){ return DRAW_SCORE;}
 
             if v_score >= beta {
-                return beta;
+                return v_score;
             }
         }
     }
@@ -840,6 +840,7 @@ pub fn quiescence(
     let mut node_type = Bound::Upper;
     let mut best_move = None;
     let mut moves_searched = 0;
+    let mut best_score = if in_check { alpha } else { eval };
 
     // Check evasions
     let mut moves = pos.capture_moves();
@@ -874,8 +875,9 @@ pub fn quiescence(
 
         child.play_unchecked(mv);
 
-        if (can_futility_prune || can_late_move_prune) && !child.is_check() {
-            continue
+        if !child.is_check() {
+            if can_futility_prune { best_score = best_score.max(futility_margin);continue;}
+            if can_late_move_prune { continue; }
         }
 
         let child_hash = incremented_z.unwrap_or_else(|| child.zobrist_hash::<Zobrist64>(EnPassantMode::Legal)).0;
@@ -896,11 +898,15 @@ pub fn quiescence(
 
         unmake_move_nnue(pos, ctx.network, &mut ctx.nnue);
 
+        if score > best_score {
+            best_score = score;
+        }
+
         if score >= beta {
             if !(*ctx.stop).load(Ordering::Relaxed) {
                 tt_store(hash, ctx, 0, score, raw_eval, Bound::Lower, Some(mv), ply);
             }
-            return beta;
+            return score;
         }
 
         if score > alpha {
@@ -909,15 +915,10 @@ pub fn quiescence(
             alpha = score;
         }
     }
-    /*
-    if in_check && moves_searched==0{
-        return -MATE_SCORE+ply as i32;
-    }
-    */
     if !(*ctx.stop).load(Ordering::Relaxed) {
-        tt_store(hash, ctx, 0, alpha, raw_eval,node_type,best_move,ply);
+        tt_store(hash, ctx, 0, best_score, raw_eval,node_type,best_move,ply);
     }
-    alpha
+    best_score
 }
 
 // =====================================================================================================================//

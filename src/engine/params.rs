@@ -133,7 +133,7 @@ impl Params {
             cont_hist_base_noisy: 100,
             lmr_see_thr: 3,
             lmr_corr_scaling: 31,
-            lmr_ext_margin: 40,
+            lmr_ext_margin: 80,
             // ASPIRATION WINDOW
             aspw_min_depth: 5,
             aspw_window_size: 32,
