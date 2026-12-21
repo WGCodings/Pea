@@ -699,9 +699,6 @@ pub fn negamax(
                 if score > best_score + 40 + 2 * new_depth as i32{
                     new_depth += 1;
                 }
-                else if score < best_score + 10 {
-                    new_depth -= 1;
-                }
                 if new_depth > reduced_depth {
                     score = -negamax(&child_pos, ctx, new_depth, ply + 1, -alpha - 1, -alpha, true, !cut_node, &mut local_pv);
                 }
