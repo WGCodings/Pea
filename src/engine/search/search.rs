@@ -244,7 +244,7 @@ pub fn negamax(
         if let Some(prev) = ctx.stack.moves[ply - 1] {
             if !prev.is_capture() && !prev.is_promotion() {
                 let diff = static_eval + ctx.stack.evals[ply - 1];
-                let bonus = (-4 * diff).clamp(-1000, 1000);
+                let bonus = (-(diff + 15)*6).clamp(-100, 100);
                 ctx.history.quiet.update(!pos.turn() as usize, &prev, bonus, 0, &[],ctx.stack.threats[ply - 1]);
             }
         }
