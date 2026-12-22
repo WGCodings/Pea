@@ -98,7 +98,9 @@ pub struct Params {
     pub lmp_improving_perc: i32,
     pub qs_futility_margin: i32,
 
-
+    pub eval_hist_offset: i32,
+    pub eval_hist_mul: i32,
+    pub eval_hist_max: i32
 }
 
 impl Params {
@@ -200,7 +202,10 @@ impl Params {
             tm_score_drop_thr: 30,
 
             qs_futility_margin: 375,
-            
+
+            eval_hist_offset: 60,
+            eval_hist_mul: 57,
+            eval_hist_max: 200,
         }
     }
 }
