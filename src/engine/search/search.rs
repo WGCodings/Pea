@@ -240,6 +240,16 @@ pub fn negamax(
         }
     }
 
+    if !is_root && !in_check && !is_excluded && ctx.stack.evals[ply - 1] != NO_EVAL {
+        if let Some(prev) = ctx.stack.moves[ply - 1] {
+            if !prev.is_capture() && !prev.is_promotion() {
+                let diff = static_eval + ctx.stack.evals[ply - 1];
+                let bonus = (-4 * diff).clamp(-1000, 1000);
+                ctx.history.quiet.update(pos, &prev, bonus, 0, &[],ctx.stack.threats[ply - 1]);
+            }
+        }
+    }
+
     // =====================================================================================================================//
     // REVERSE FUTILITY PRUNING                                                                                             //
     // =====================================================================================================================//
