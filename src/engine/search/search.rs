@@ -245,7 +245,7 @@ pub fn negamax(
             if !prev.is_capture() && !prev.is_promotion() {
                 let diff = static_eval + ctx.stack.evals[ply - 1];
                 let bonus = (-4 * diff).clamp(-1000, 1000);
-                ctx.history.quiet.update(pos, &prev, bonus, 0, &[],ctx.stack.threats[ply - 1]);
+                ctx.history.quiet.update(!pos.turn() as usize, &prev, bonus, 0, &[],ctx.stack.threats[ply - 1]);
             }
         }
     }
@@ -297,6 +297,8 @@ pub fn negamax(
 
         let last_nullmove = ctx.last_nullmove_index;
         ctx.last_nullmove_index = ctx.repetition_stack.len() - 1;
+
+        ctx.stack.moves[ply] = None;
 
         let score = -negamax(&child_pos, ctx, depth - reduction, ply + 1, -beta, -beta + 1, false, false, &mut PvTable::new());
 
@@ -750,7 +752,7 @@ pub fn negamax(
 
                 ctx.store_killer(ply, mv);
 
-                ctx.history.quiet.update(pos,&mv,bonus,malus,&quiets_searched, ctx.stack.threats[ply]); // Update quiet history, bonus for move, malus for quiets searched
+                ctx.history.quiet.update(pos.turn() as usize,&mv,bonus,malus,&quiets_searched, ctx.stack.threats[ply]); // Update quiet history, bonus for move, malus for quiets searched
 
                 ctx.history.continuation.update(ply, &mv, bonus, malus, &quiets_searched, &ctx.stack.moves); // Update continuation history, bonus for move, malus for quiets searched
 
