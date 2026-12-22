@@ -91,15 +91,14 @@ impl QuietHistoryTable {
     #[inline(always)]
     pub fn update(
         &mut self,
-        pos: &Chess,
+        side : usize,
         mv: &Move,
         bonus: i32,
         malus: i32,
         quiets_searched: &[Move],
         threats: Bitboard
     ) {
-        let side = pos.turn() as usize;
-
+        
         update_history_value(self.get_mut(side, mv, threats), bonus);
 
         // Malus for other quiets

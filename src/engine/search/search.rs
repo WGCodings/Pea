@@ -239,6 +239,18 @@ pub fn negamax(
             depth -= 1;
         }
     }
+    // Evaluation correction to quiet history
+    // If our static eval is better than our opponents eval last move, then give malus to the opponents move.
+    // If our static eval is worse than our opponents eval last move, give bonus.
+    if !is_root && !in_check && !is_excluded && ctx.stack.evals[ply - 1] != NO_EVAL {
+        if let Some(prev) = ctx.stack.moves[ply - 1] {
+            if !prev.is_capture() && !prev.is_promotion() {
+                let diff = static_eval + ctx.stack.evals[ply - 1];
+                let bonus = (-(diff - ctx.params.eval_hist_offset) * ctx.params.eval_hist_mul / 32).clamp(-ctx.params.eval_hist_max, ctx.params.eval_hist_max);
+                ctx.history.quiet.update(!pos.turn() as usize, &prev, bonus, 0, &[],ctx.stack.threats[ply - 1]);
+            }
+        }
+    }
 
     // =====================================================================================================================//
     // REVERSE FUTILITY PRUNING                                                                                             //
@@ -287,6 +299,8 @@ pub fn negamax(
 
         let last_nullmove = ctx.last_nullmove_index;
         ctx.last_nullmove_index = ctx.repetition_stack.len() - 1;
+
+        ctx.stack.moves[ply] = None;
 
         let score = -negamax(&child_pos, ctx, depth - reduction, ply + 1, -beta, -beta + 1, false, false, &mut PvTable::new());
 
@@ -740,7 +754,7 @@ pub fn negamax(
 
                 ctx.store_killer(ply, mv);
 
-                ctx.history.quiet.update(pos,&mv,bonus,malus,&quiets_searched, ctx.stack.threats[ply]); // Update quiet history, bonus for move, malus for quiets searched
+                ctx.history.quiet.update(pos.turn() as usize,&mv,bonus,malus,&quiets_searched, ctx.stack.threats[ply]); // Update quiet history, bonus for move, malus for quiets searched
 
                 ctx.history.continuation.update(ply, &mv, bonus, malus, &quiets_searched, &ctx.stack.moves); // Update continuation history, bonus for move, malus for quiets searched
 

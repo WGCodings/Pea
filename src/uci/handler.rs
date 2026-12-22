@@ -364,6 +364,10 @@ impl UciHandler {
             "tm_score_drop_scale"    => { if let Ok(x) = value.parse::<i32>() { params.tm_score_drop_scale = x; } }
             "tm_score_drop_thr"      => { if let Ok(x) = value.parse::<i32>() { params.tm_score_drop_thr = x; } }
 
+            "eval_hist_offset"       => { if let Ok(x) = value.parse::<i32>() { params.eval_hist_offset = x; } }
+            "eval_hist_mult"         => { if let Ok(x) = value.parse::<i32>() { params.eval_hist_mul = x; } }
+            "eval_hist_max"          => { if let Ok(x) = value.parse::<i32>() { params.eval_hist_max = x; } }
+
             // floats
             "lmr_red_constant"       => { if let Ok(x) = value.parse::<i32>() { params.lmr_red_constant = x as f32 / 10000.0; } }
             "lmr_red_scaling"        => { if let Ok(x) = value.parse::<i32>() { params.lmr_red_scaling = x as f32 / 10000.0; } }
@@ -457,6 +461,10 @@ fn _print_spsa_options(params: &Params) {
     println!("option name cont_hist_base_noisy type spin default {} min 0 max 300", params.cont_hist_base_noisy);
     println!("option name cont_hist_malus_scaling_noisy type spin default {} min 100 max 600", params.cont_hist_malus_scaling_noisy);
     println!("option name cont_hist_malus_base_noisy type spin default {} min 0 max 300", params.cont_hist_malus_base_noisy);
+    println!("option name eval_hist_offset type spin default {} min -50 max 200", params.eval_hist_offset);
+    println!("option name eval_hist_mult type spin default {} min 8 max 256", params.eval_hist_mul);
+    println!("option name eval_hist_max type spin default {} min 50 max 500", params.eval_hist_max);
+
 
     // float
     println!("option name lmr_red_constant_noisy type spin default {} min -10000 max 15000", (params.lmr_red_constant_noisy * 10000.0) as i32);
