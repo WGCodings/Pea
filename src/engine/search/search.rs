@@ -239,12 +239,14 @@ pub fn negamax(
             depth -= 1;
         }
     }
-
+    // Evaluation correction to quiet history
+    // If our static eval is better than our opponents eval last move, then give malus to the opponents move.
+    // If our static eval is worse than our opponents eval last move, give bonus.
     if !is_root && !in_check && !is_excluded && ctx.stack.evals[ply - 1] != NO_EVAL {
         if let Some(prev) = ctx.stack.moves[ply - 1] {
             if !prev.is_capture() && !prev.is_promotion() {
                 let diff = static_eval + ctx.stack.evals[ply - 1];
-                let bonus = (-(diff - 60) * 57 / 32).clamp(-100, 100);
+                let bonus = (-(diff - 60) * 57 / 32).clamp(-200, 200);
                 ctx.history.quiet.update(!pos.turn() as usize, &prev, bonus, 0, &[],ctx.stack.threats[ply - 1]);
             }
         }
