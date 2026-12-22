@@ -176,16 +176,16 @@ You can contact me by sending an email to warregevers@hotmail.com.
 - [x] Correction history (pawn, material done, minor/major/threats/... TODO)
 - [x] Successful run of SPSA
 - [ ] Clean up code, especially datatypes (too many `as` casts)
-- [ ] Better time manager
+- [x] Better time manager
 - [X] Integration with OpenBench
-- [ ] Capture history
-- [ ] Fix missing PV lines due to cutoffs
+- [x] Capture history (move ordering)
+- [x] Fix missing PV lines due to cutoffs
 - [x] Store evals in TT before recursive search
 - [x] Mate Distance Pruning
 - [ ] Threat moves and extensions in NMP
-- [ ] Probcut
+- [x] Probcut
 - [x] Try improving heuristic in LMR
-- [ ] NMP Verification
+- [x] NMP Verification
 - [ ] Contempt
 - [x] WDL normalization (#3)
 - [ ] Variable window choice in Asp Window
