@@ -566,6 +566,7 @@ pub fn negamax(
             }
         }
 
+
         // TODO TEST IF PROMOTIONS ARE BEST ADDED TO QUIETS OR TACTICALS
         // Punish bad quiets and tacticals
         if is_quiet {
