@@ -24,7 +24,6 @@ pub struct SearchStats {
     pub seldepth: u32,
     pub completed_depth: usize,
     pub duration: Duration,
-    pub singular_extensions : u32
 }
 
 impl SearchStats {
@@ -36,7 +35,6 @@ impl SearchStats {
             seldepth: 0,
             completed_depth: 0,
             duration: Duration::ZERO,
-            singular_extensions: 0,
         }
     }
 }
@@ -135,10 +133,6 @@ pub fn negamax(
     let mut best_score = MIN_INF;
     let mut corr = 0;
     let mut best_move = None;
-
-    if ply > 0 {
-        ctx.stack.double_exts[ply] = ctx.stack.double_exts[ply-1];
-    }
 
     check_time(ctx);
 
@@ -444,30 +438,6 @@ pub fn negamax(
         }
     }
 
-    // =====================================================================================================================//
-    // SINGULAR EXTENSION INFO                                                                                              //
-    // =====================================================================================================================//
-
-    let se_info: Option<(Move, i32)> = if !is_root && !is_excluded && depth >= ctx.params.se_min_depth as usize{
-        tt_move.as_ref().and_then(|tt_mv| {
-            tt_entry.as_ref().and_then(|entry| {
-                let tt_depth_ok = entry.depth as usize + ctx.params.se_depth_ok as usize>= depth;
-                let tt_score = score_from_tt(entry.score, ply);
-                let not_mate = !is_mate_score(tt_score.abs());
-                let is_lower_bound = matches!(entry.bound, Bound::Lower | Bound::Exact);
-
-                if tt_depth_ok && not_mate && is_lower_bound {
-                    Some((tt_mv.clone(), tt_score))
-                } else {
-                    None
-                }
-            })
-        })
-    } else {
-        None
-    };
-
-
     let mut moves_searched : i32 = 0;
     let mut local_pv = PvTable::new();
     let mut quiets_searched: Vec<Move> = Vec::new();
@@ -560,52 +530,31 @@ pub fn negamax(
         // =========================================================
         let mut extension: i32 = 0;
 
-        if let Some((ref se_mv, tt_score)) = se_info {
-            if *se_mv == mv  {
+        if !is_root
+            && !is_excluded
+            && tt_move == Some(mv)
+            && depth >= 6
+        {
+            if let Some(entry) = tt_entry.as_ref(){
+                let tt_score = score_from_tt(entry.score, ply);
+                if matches!(entry.bound, Bound::Lower | Bound::Exact)
+                    && entry.depth as usize + 3 >= depth
+                    && !is_mate_score(tt_score)
+                {
+                    let se_beta = tt_score - depth as i32 * 50 / 64;
+                    let se_depth = (depth - 1) / 2;
+                    let mut se_pv = PvTable::new();
 
-                let mut se_pv = PvTable::new();
+                    ctx.excluded_move[ply] = Some(mv);
+                    let se_score = negamax(pos, ctx, se_depth, ply, se_beta - 1, se_beta, false, cut_node, &mut se_pv);
+                    ctx.excluded_move[ply] = None;
 
-                let se_beta = (tt_score - ctx.params.se_scaling * depth as i32).max(-MATE_SCORE);
-                let se_depth = (depth - 1) / 2;
+                    if (*ctx.stop).load(Ordering::Relaxed) { return DRAW_SCORE; }
 
-
-
-                ctx.excluded_move[ply] = Some(mv);
-                let se_score = negamax(pos, ctx, se_depth, ply, se_beta - 1, se_beta, false, cut_node, &mut se_pv);
-                ctx.excluded_move[ply] = None;
-
-
-                if (*ctx.stop).load(Ordering::Relaxed) { return DRAW_SCORE; }
-
-                if se_score < se_beta  {
-                    ctx.stats.singular_extensions += 1;
-                    extension += 1;
-
-                    if !is_pv
-                        && se_score + (ctx.params.se_dext_margin) < se_beta
-                        && ctx.stack.double_exts[ply] <= ctx.params.se_max_nr_dext
-                    {
-                        // Double extensions
-                        extension += 1;
-                        ctx.stack.double_exts[ply] += 1;
-                        // Triple extensions
-                        if is_quiet && se_score + (ctx.params.se_text_margin) < se_beta{
-                            extension += 1;
-                        }
-
+                    if se_score < se_beta{
+                        extension = 1;
                     }
-                } else if se_beta >= beta{
-                    return se_beta;
                 }
-                else if tt_score >= beta {
-                    extension -= 1;
-                }
-                /*
-
-                else if cut_node {
-                    extension -= 2;
-                }
-                */
             }
         }
 

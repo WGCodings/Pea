@@ -57,12 +57,7 @@ pub struct Params {
     pub hpp_tactical_scaling: i32,
 
     pub iir_min_depth: i32,
-    pub se_dext_margin: i32,
-    pub se_scaling: i32,
-    pub se_depth_ok: i32,
-    pub se_min_depth: i32,
-    pub se_text_margin: i32,
-    pub se_max_nr_dext: i32,
+    
     pub hist_prune_margin: i32,
     pub hist_prune_depth: i32,
     pub pc_beta_margin: i32,
@@ -166,12 +161,6 @@ impl Params {
             hpp_tactical_scaling: 86,
             // internal iterative deepening
             iir_min_depth: 6,
-            se_dext_margin: 16,
-            se_scaling: 3,
-            se_depth_ok: 4,
-            se_min_depth: 9,
-            se_text_margin: 102,
-            se_max_nr_dext: 8,
             // History pruning
             hist_prune_margin: 990,
             hist_prune_depth: 4,

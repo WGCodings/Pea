@@ -16,7 +16,6 @@ use crate::nnue::network::{calculate_index, get_bucket, role_index, update_into,
 pub struct Stack {
     pub moves: [Option<Move>; MAX_PLY],
     pub evals: [i32; MAX_PLY],
-    pub double_exts: [i32; MAX_PLY],
     pub threats : [Bitboard; MAX_PLY],
     pub reduction: [i32; MAX_PLY]
 }

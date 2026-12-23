@@ -175,7 +175,6 @@ pub fn build_search_context<'a>(
         stack:                Stack {
             moves:            [None; MAX_PLY],
             evals:            [0; MAX_PLY],
-            double_exts:      [0; MAX_PLY],
             threats:          [Bitboard::EMPTY; MAX_PLY],
             reduction:        [0; MAX_PLY],
         },
