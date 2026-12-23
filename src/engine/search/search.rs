@@ -586,10 +586,10 @@ pub fn negamax(
                         extension += 1;
                         ctx.stack.double_exts[ply] += 1;
                         // Triple extensions
-                        if se_score + (ctx.params.se_text_margin) < se_beta && is_quiet{
+                        if is_quiet && se_score + (ctx.params.se_text_margin) < se_beta {
                             extension += 1;
                         }
-                        if se_score <= se_beta - (100 + 150 * i32::from(is_quiet)){
+                        if se_score <= se_beta - (100 + 150 * i32::from(!is_quiet)){
                             extension += 1;
                         }
 
