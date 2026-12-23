@@ -555,7 +555,12 @@ pub fn negamax(
                     if (*ctx.stop).load(Ordering::Relaxed) { return DRAW_SCORE; }
 
                     if se_score < se_beta{
-                        extension = 1;
+                        extension += 1;
+                    }
+                    else if !is_pv && se_score >= beta {
+                        return se_score;
+                    } else if tt_score >= beta {
+                        extension = -1;
                     }
                 }
             }
