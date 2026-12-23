@@ -48,8 +48,8 @@ impl TTEntry {
             let score = score_from_tt(self.score, ply);
             match self.bound {
                 Bound::Exact => return Some(score),
-                Bound::Lower if score >= beta  => return Some(beta),
-                Bound::Upper if score <= alpha => return Some(alpha),
+                Bound::Lower if score >= beta  => return Some(score),
+                Bound::Upper if score <= alpha => return Some(score),
                 _ => {}
             }
         }
