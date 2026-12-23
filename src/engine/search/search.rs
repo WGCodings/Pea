@@ -64,6 +64,8 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
     for depth in 1..=max_depth {
         pv.clear();
 
+        ctx.root_depth = depth;
+
         if tm.should_stop() && depth > 1 { break; }
         
         let score = if depth >= ctx.params.aspw_min_depth as usize{
@@ -534,6 +536,7 @@ pub fn negamax(
             && !is_excluded
             && tt_move == Some(mv)
             && depth >= 6
+            && ply < 2 * ctx.root_depth
         {
             if let Some(entry) = tt_entry.as_ref(){
                 let tt_score = score_from_tt(entry.score, ply);

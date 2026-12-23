@@ -33,6 +33,7 @@ pub struct SearchContext<'a> {
     pub ordering: &'a MoveOrdering, // Used for ordering of moves
 
     pub stats: SearchStats, // Some search statistics
+    pub root_depth : usize,
 
     // TODO make fixed length array from it
     pub repetition_stack: Vec<u64>, // Stack of moves from previous moves played in the game, important for 3 fold repetition
@@ -56,7 +57,7 @@ pub struct SearchContext<'a> {
     pub excluded_move: [Option<Move>; MAX_PLY], // excluded moves for Singular extensions
     pub material_scaling: bool,
     pub hmc_scaling: bool,
-    pub nmp_min_ply: usize
+    pub nmp_min_ply: usize,
 }
 
 impl<'a> SearchContext<'a> {

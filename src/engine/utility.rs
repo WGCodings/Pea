@@ -164,6 +164,7 @@ pub fn build_search_context<'a>(
         params,
         ordering,
         stats:                SearchStats::default(),
+        root_depth: 0,
         repetition_stack:     rep_stack,
         last_nullmove_index:  0,
         tt,
