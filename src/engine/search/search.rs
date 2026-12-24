@@ -558,7 +558,7 @@ pub fn negamax(
         let mut extension: i32 = 0;
 
         if let Some((ref se_mv, tt_score)) = se_info {
-            if *se_mv == mv  {
+            if *se_mv == mv  && false{
 
                 let mut se_pv = PvTable::new();
 
