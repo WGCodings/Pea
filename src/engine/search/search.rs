@@ -64,8 +64,6 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
     for depth in 1..=max_depth {
         pv.clear();
 
-        ctx.root_depth = depth;
-
         if tm.should_stop() && depth > 1 { break; }
         
         let score = if depth >= ctx.params.aspw_min_depth as usize{
@@ -150,7 +148,7 @@ pub fn negamax(
             return alpha;
         }
 
-        if in_check && !is_excluded{
+        if in_check && !is_excluded {
             depth += 1;
         }
     }
@@ -365,10 +363,7 @@ pub fn negamax(
     // TODO try extra reduction of larger depth
     // TODO add cutnode condition
     // TODO There is also an idea of reducing depth by more if the node has been searched before at a depth greater than or equal to current depth, but yet no hash move is found.
-    if tt_entry.as_ref().map_or(true, |e| e.best_move.is_none() || (e.depth as usize) + 4 < depth)
-        && depth >= ctx.params.iir_min_depth as usize
-        && (is_pv || cut_node)
-        && !is_excluded {
+    if tt_move.is_none() && depth >= ctx.params.iir_min_depth as usize && !is_excluded{
         depth -= 1;
     }
 
@@ -563,6 +558,12 @@ pub fn negamax(
                         extension = -1;
                     }
                 }
+                /*
+
+                else if cut_node {
+                    extension -= 2;
+                }
+                */
             }
         }
 
