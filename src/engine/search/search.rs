@@ -535,9 +535,8 @@ pub fn negamax(
         if !is_root
             && !is_excluded
             && tt_move == Some(mv)
-            && depth >= 6
+            && depth >= 9
             && ply < 2 * ctx.root_depth
-            && false
         {
             if let Some(entry) = tt_entry.as_ref(){
                 let tt_score = score_from_tt(entry.score, ply);
@@ -545,7 +544,7 @@ pub fn negamax(
                     && entry.depth as usize + 3 >= depth
                     && !is_mate_score(tt_score)
                 {
-                    let se_beta = tt_score - depth as i32 * 50 / 64;
+                    let se_beta = tt_score - depth as i32 * 64 / 64;
                     let se_depth = (depth - 1) / 2;
                     let mut se_pv = PvTable::new();
 
