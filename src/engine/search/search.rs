@@ -530,7 +530,7 @@ pub fn negamax(
         if !is_root
             && !is_excluded
             && tt_move == Some(mv)
-            && depth >= 9
+            && depth >= 6
             && ply < 2 * ctx.root_depth
         {
             if let Some(entry) = tt_entry.as_ref(){

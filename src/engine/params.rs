@@ -160,7 +160,7 @@ impl Params {
             hpp_quiet_scaling: 22,
             hpp_tactical_scaling: 86,
             // internal iterative deepening
-            iir_min_depth: 6,
+            iir_min_depth: 2,
             // History pruning
             hist_prune_margin: 990,
             hist_prune_depth: 4,
