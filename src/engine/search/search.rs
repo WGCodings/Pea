@@ -537,6 +537,7 @@ pub fn negamax(
             && tt_move == Some(mv)
             && depth >= 6
             && ply < 2 * ctx.root_depth
+            && false
         {
             if let Some(entry) = tt_entry.as_ref(){
                 let tt_score = score_from_tt(entry.score, ply);
