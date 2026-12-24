@@ -543,21 +543,34 @@ pub fn negamax(
                 {
                     let se_beta = tt_score - depth as i32 * 64 / 64;
                     let se_depth = (depth - 1) / 2;
-                    let mut se_pv = PvTable::new();
 
                     ctx.excluded_move[ply] = Some(mv);
-                    let se_score = negamax(pos, ctx, se_depth, ply, se_beta - 1, se_beta, false, cut_node, &mut se_pv);
+                    let se_score = negamax(pos, ctx, se_depth, ply, se_beta - 1, se_beta, false, cut_node, &mut PvTable::new());
                     ctx.excluded_move[ply] = None;
 
                     if (*ctx.stop).load(Ordering::Relaxed) { return DRAW_SCORE; }
 
                     if se_score < se_beta{
                         extension += 1;
+
+                        // Double extension
+                        if !is_pv && se_score + 30 < se_beta
+                        {
+                            extension += 1;
+
+                            // Triple extension
+                            if se_score + 50 + 100 * i32::from(!is_quiet) < se_beta {
+                                extension += 1;
+                            }
+                        }
                     }
+                    // Multi cut
                     else if !is_pv && se_score >= beta {
                         return se_score;
-                    } else if tt_score >= beta {
-                        extension = -1;
+                    }
+                    // negative extension
+                    else if tt_score >= beta {
+                        extension -= 1;
                     }
                 }
                 /*
