@@ -64,6 +64,8 @@ pub fn search(pos: &Chess, ctx: &mut SearchContext, uci : &UciState, max_depth: 
     for depth in 1..=max_depth {
         pv.clear();
 
+        ctx.root_depth = depth;
+
         if tm.should_stop() && depth > 1 { break; }
         
         let score = if depth >= ctx.params.aspw_min_depth as usize{
