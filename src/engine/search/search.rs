@@ -572,13 +572,10 @@ pub fn negamax(
                     else if tt_score >= beta {
                         extension = -3 + i32::from(is_pv);
                     }
+                    else if cut_node {
+                        extension -= 2;
+                    }
                 }
-                /*
-
-                else if cut_node {
-                    extension -= 2;
-                }
-                */
             }
         }
 
