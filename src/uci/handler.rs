@@ -332,12 +332,6 @@ impl UciHandler {
             "hpp_quiet_scaling"      => { if let Ok(x) = value.parse::<i32>() { params.hpp_quiet_scaling = x; } }
             "hpp_tactical_scaling"   => { if let Ok(x) = value.parse::<i32>() { params.hpp_tactical_scaling = x; } }
             "iir_min_depth"          => { if let Ok(x) = value.parse::<i32>() { params.iir_min_depth = x; } }
-            "se_dext_margin"         => { if let Ok(x) = value.parse::<i32>() { params.se_dext_margin = x; } }
-            "se_scaling"             => { if let Ok(x) = value.parse::<i32>() { params.se_scaling = x; } }
-            "se_depth_ok"            => { if let Ok(x) = value.parse::<i32>() { params.se_depth_ok = x; } }
-            "se_min_depth"           => { if let Ok(x) = value.parse::<i32>() { params.se_min_depth = x; } }
-            "se_text_margin"         => { if let Ok(x) = value.parse::<i32>() { params.se_text_margin = x; } }
-            "se_max_nr_dext"         => { if let Ok(x) = value.parse::<i32>() { params.se_max_nr_dext = x; } }
             "hist_prune_margin"      => { if let Ok(x) = value.parse::<i32>() { params.hist_prune_margin = x; } }
             "hist_prune_depth"       => { if let Ok(x) = value.parse::<i32>() { params.hist_prune_depth = x; } }
             "pc_beta_margin"         => { if let Ok(x) = value.parse::<i32>() { params.pc_beta_margin = x; } }
@@ -427,12 +421,6 @@ fn _print_spsa_options(params: &Params) {
     println!("option name hpp_tactical_scaling type spin default {} min 20 max 160", params.hpp_tactical_scaling);
     println!("option name hpp_quiet_scaling type spin default {} min 0 max 100", params.hpp_quiet_scaling);
     println!("option name iir_min_depth type spin default {} min 0 max 10", params.iir_min_depth);
-    println!("option name se_dext_margin type spin default {} min 0 max 100", params.se_dext_margin);
-    println!("option name se_scaling type spin default {} min 0 max 10", params.se_scaling);
-    println!("option name se_depth_ok type spin default {} min 1 max 10", params.se_depth_ok);
-    println!("option name se_min_depth type spin default {} min 2 max 12", params.se_min_depth);
-    println!("option name se_text_margin type spin default {} min 25 max 150", params.se_text_margin);
-    println!("option name se_max_nr_dext type spin default {} min 2 max 16", params.se_max_nr_dext);
     println!("option name hist_prune_margin type spin default {} min 512 max 2048", params.hist_prune_margin);
     println!("option name hist_prune_depth type spin default {} min 2 max 10", params.hist_prune_depth);
     println!("option name pc_beta_margin type spin default {} min 64 max 512", params.pc_beta_margin);
