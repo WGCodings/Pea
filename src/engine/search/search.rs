@@ -570,7 +570,7 @@ pub fn negamax(
                     }
                     // negative extension
                     else if tt_score >= beta {
-                        extension = -3 + i32::from(is_pv);
+                        extension = -1;
                     }
                     else if cut_node {
                         extension -= 2;
